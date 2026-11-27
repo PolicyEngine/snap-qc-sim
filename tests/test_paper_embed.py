@@ -7,21 +7,48 @@ render syncs to app/public/paper/web/, never to /paper/ itself.
 """
 
 import re
+from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PAPER = ROOT / "app/public/paper"
+# Base-path-absolute, so the URL works from /paper with no trailing slash
+# (tests/test_wrapper_urls.py checks every URL on the page).
+MANUSCRIPT = "/us/snap-payment-error-simulator/paper/web/index.html"
+
+
+class _Links(HTMLParser):
+    """The wrapper's iframes and anchor hrefs, parsed rather than grepped."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.iframes: list[dict[str, str | None]] = []
+        self.hrefs: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        found = dict(attrs)
+        if tag == "iframe":
+            self.iframes.append(found)
+        if tag == "a" and found.get("href"):
+            self.hrefs.append(found["href"])
+
+
+def _wrapper() -> _Links:
+    page = _Links()
+    page.feed((PAPER / "index.html").read_text())
+    return page
 
 
 def test_wrapper_embeds_versioned_manuscript():
-    html = (PAPER / "index.html").read_text()
-    srcs = re.findall(r'<iframe src="(web/index\.html\?v=[^"]+)"', html)
-    assert len(srcs) == 1, "exactly one embedded manuscript iframe"
-    version = srcs[0].split("?v=")[1]
-    # Every standalone-manuscript link carries the same version.
-    for href in re.findall(r'href="(web/index\.html[^"]*)"', html):
-        assert href.endswith(f"?v={version}"), href
-    assert 'sandbox="allow-same-origin' in html
+    page = _wrapper()
+    assert len(page.iframes) == 1, "exactly one embedded manuscript iframe"
+    (frame,) = page.iframes
+    src = frame.get("src") or ""
+    assert re.fullmatch(rf"{re.escape(MANUSCRIPT)}\?v=r\d+-\d{{8}}", src), src
+    # Both standalone-manuscript links carry the iframe's exact URL.
+    links = [href for href in page.hrefs if "web/index.html" in href]
+    assert links == [src, src], links
+    assert "allow-same-origin" in (frame.get("sandbox") or "").split()
 
 
 def test_revision_label_matches_the_manuscript_date():
@@ -32,7 +59,12 @@ def test_revision_label_matches_the_manuscript_date():
     (described,) = re.findall(
         r"This page embeds revision (\d+) \((\d{4}-\d{2}-\d{2})\)", html
     )
-    keys = set(re.findall(r"web/index\.html\?v=r(\d+)-(\d{8})", html))
+    page = _wrapper()
+    keys = {
+        match.groups()
+        for url in [frame.get("src") or "" for frame in page.iframes] + page.hrefs
+        if (match := re.search(r"web/index\.html\?v=r(\d+)-(\d{8})$", url))
+    }
     (date,) = re.findall(
         r"^date: (\d{4}-\d{2}-\d{2})$",
         (ROOT / "paper/index.qmd").read_text(),
