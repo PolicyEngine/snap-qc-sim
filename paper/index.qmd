@@ -454,10 +454,13 @@ $5 of `BENFIX` in 797 of 856 cases; 21 of the other 59 are prorated
 allotments, which the full-month `FSBEN` does not reflect. The comparison also
 constructs its inputs from intermediates in the file rather than
 deriving them from raw facts. It enters the QC-calculated medical,
-dependent-care and child-support deduction amounts. It reads the
-recorded utility amount two ways: an amount equal to a standard
-allowance the state's encoding defines sets that allowance's tier, and
-any other amount enters as a shelter cost the household incurred. It
+dependent-care and child-support deduction amounts. On the ordinary
+shelter path it reads the recorded utility amount two ways: an amount
+equal to the encoded standard allowance for the recorded tier sets that
+tier, and any other recorded amount enters as a shelter cost the
+household incurred. A blank amount takes the tier's standard where the
+state has one schedule. Households receiving the standard homeless
+shelter deduction raise no utility input. It
 sets the categorical-eligibility inputs from the recorded status,
 except in Arizona, where it supplies a passing eligibility input. It
 takes the unit's elderly-or-disabled status from the file's
