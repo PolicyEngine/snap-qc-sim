@@ -327,16 +327,20 @@ class _Page(HTMLParser):
             found.setdefault(name, value)
         if tag in (*TEXT_TAGS, "style"):
             self._open = tag
+        for name in ("href", "src"):
+            if name in found and found[name] is None:
+                # A browser reads a bare href or src as an empty URL.
+                self.problems.append(f"<{tag} {name}> has no value")
         if tag == "base":
             if self.base is None and "href" in found:
                 self.base = found["href"] or ""
             return
         if tag == "iframe":
             self.iframes.append(found)
-        if tag == "a" and found.get("href") is not None:
+        if tag == "a" and "href" in found:
             self.anchors.append(found["href"] or "")
         for name in ("href", "src"):
-            if found.get(name) is not None:
+            if name in found:
                 self.urls.append((tag, name, found.get("rel") or "", found[name] or ""))
 
     def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
@@ -787,6 +791,10 @@ def test_router_matches_live_routing(host: str, path: str, served: str | None) -
         ('<title><link rel="stylesheet" href="/x"></title>', "raw text"),
         ('<select><link rel="stylesheet" href="/x"></select>', "<select> holds"),
         ("<textarea>", "never closed"),
+        # Round 4: a bare href or src, which browsers read as an empty URL.
+        ('<a class="x" href>paper</a>', "<a href> has no value"),
+        ('<script type="module" src></script>', "<script src> has no value"),
+        ("<base href>", "<base href> has no value"),
     ],
 )
 def test_markup_outside_the_contract_fails(snippet: str, problem: str) -> None:
@@ -794,6 +802,15 @@ def test_markup_outside_the_contract_fails(snippet: str, problem: str) -> None:
     # request that href and src parsing would miss.
     problems = _parse_text(snippet).problems
     assert any(problem in found for found in problems), problems
+
+
+def test_empty_urls_are_collected_and_unmodelled() -> None:
+    # A bare or empty href or src is still a URL the browser uses, so it
+    # is collected and fails on form on every page.
+    parsed = _parse_text('<a href>x</a><script type="module" src=""></script>')
+    assert parsed.urls == [("a", "href", "", ""), ("script", "src", "", "")]
+    for page in PAGES:
+        assert _kind(page, "a", "") == "unmodelled"
 
 
 @pytest.mark.parametrize(
