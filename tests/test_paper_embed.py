@@ -18,15 +18,24 @@ MANUSCRIPT = "/us/snap-payment-error-simulator/paper/web/index.html"
 
 
 class _Links(HTMLParser):
-    """The wrapper's iframes and anchor hrefs, parsed rather than grepped."""
+    """The wrapper's iframes and anchor hrefs, as a browser reads them.
+
+    A browser keeps the first of two same-named attributes, so this does
+    too, and it records each repeat.
+    """
 
     def __init__(self) -> None:
         super().__init__()
         self.iframes: list[dict[str, str | None]] = []
         self.hrefs: list[str] = []
+        self.repeats: list[str] = []
 
     def handle_starttag(self, tag, attrs):
-        found = dict(attrs)
+        found: dict[str, str | None] = {}
+        for name, value in attrs:
+            if name in found:
+                self.repeats.append(f"<{tag}> {name}")
+            found.setdefault(name, value)
         if tag == "iframe":
             self.iframes.append(found)
         if tag == "a" and found.get("href"):
@@ -41,8 +50,10 @@ def _wrapper() -> _Links:
 
 def test_wrapper_embeds_versioned_manuscript():
     page = _wrapper()
+    assert not page.repeats, page.repeats
     assert len(page.iframes) == 1, "exactly one embedded manuscript iframe"
     (frame,) = page.iframes
+    assert "srcdoc" not in frame, "the iframe loads its src document"
     src = frame.get("src") or ""
     assert re.fullmatch(rf"{re.escape(MANUSCRIPT)}\?v=r\d+-\d{{8}}", src), src
     # Both standalone-manuscript links carry the iframe's exact URL.
