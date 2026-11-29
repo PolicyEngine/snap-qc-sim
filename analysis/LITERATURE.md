@@ -2,7 +2,7 @@
 
 Status: living document, started 2026-08-13; developments section
 added 2026-10-24; October queue sweep added and status rows refreshed
-2026-11-18; independent-review fixes 2026-11-19. Discipline: a work enters
+2026-11-18; independent-review fixes 2026-11-19 and 2026-11-29. Discipline: a work enters
 the VERIFIED table only after its existence, venue, and claim were
 confirmed against a primary source this session (link recorded); the
 TO-VERIFY queues hold candidate works named from memory, which MUST NOT
@@ -19,11 +19,14 @@ treatment forces:
    1980s precedent era — sanction disputes, GAO reviews, and a National
    Academies panel that redesigned the system. Engaging it either
    strengthens or corrects the tier-lottery framing.
-2. **Novelty of the pre-registration note.** Forecast collection before
-   results exists in economics (DellaVigna–Pope line). The note's claim
-   must be the precise one: model-derived, hash-pinned predictions for
-   a statutory regime, committed to a public repository before the
-   outcome year closes — not expert elicitation for experiments.
+2. **What the pre-registration note commits.** Model-derived,
+   hash-pinned predictions for a statutory regime, committed to a
+   public repository before the outcome year closes. Parts of this
+   have precedents: expert forecasts collected before experimental
+   results (DellaVigna–Pope), predicting unreleased government data as
+   one example of preregistration (Nosek et al. 2018), and timestamped,
+   Git-versioned public forecasts (Cramer et al. 2022). Describe each
+   precedent by what it does.
 3. **Imported identification lessons.** Small-N synthetic control,
    implementation-failure studies, and the SNAP churn literature carry
    design lessons our event studies should inherit, not rediscover.
@@ -37,17 +40,17 @@ treatment forces:
 |---|---|---|
 | National Research Council, *Rethinking Quality Control: A New System for the Food Stamp Program* (National Academies Press, 1987; catalog 18900) | A CNSTAT panel reviewed and proposed redesigning the food stamp QC system in the sanction-dispute era | The tier-lottery argument has a direct institutional ancestor; the paper should engage what the panel proposed and what survived into today's system. https://nap.nationalacademies.org/catalog/18900/ |
 | GAO, *Food Stamp Program: Error Rate Adjustments and Sanctions* (report to House Agriculture subcommittee; HathiTrust 011421420) | GAO reviewed the error-rate adjustment and sanction machinery in the earlier regime | Primary-source record of the first sanctions era; pair with the 2002 Farm Bill revision that narrowed penalties to persistently high-error states. https://catalog.hathitrust.org/Record/011421420 |
-| DellaVigna & Pope, "Predicting Experimental Results: Who Knows What?", *Journal of Political Economy* 126(6): 2410–2456 (2018) | Collected 314 academics' forecasts of 18 experimental treatments before results; average forecast beat 96% of individuals | The pre-registration note's novelty must be stated against this line (and its JDE registered-report extension): our contribution is model-derived regime predictions with hash pins, not expert elicitation. https://www.journals.uchicago.edu/doi/10.1086/699976 |
+| DellaVigna & Pope, "Predicting Experimental Results: Who Knows What?", *Journal of Political Economy* 126(6): 2410–2456 (2018) | Collected 314 academics' forecasts of 18 experimental treatments before results; average forecast beat 96% of individuals | A precedent for collecting forecasts before results (with its JDE registered-report extension). It elicits experts' forecasts of experiments; the note commits model-derived predictions for a statutory regime. https://www.journals.uchicago.edu/doi/10.1086/699976 |
 | DellaVigna, Otis & Vivalt, "Forecasting the Results of Experiments: Piloting an Elicitation Strategy", *AEA Papers & Proceedings* 110: 75–79 (2020) — authorship Crossref-verified 2026-08-14 (not Pope) | Registered-report forecasting methodology piloted at JDE | Same as above; the venue precedent for registration-then-results publishing. https://www.aeaweb.org/articles?id=10.1257%2Fpandp.20201080 |
-| GAO, "Food Stamp Program: Payment Errors and Trafficking Have Declined despite Increased Program Participation", GAO-07-422T, testimony 2007-01-31 | Pre-2002, states above the national average were sanctioned — about half of states each year; the 2002 Farm Bill moved to liability only at 95% statistical probability of exceeding 105% of the national average for 2 consecutive years, pay-or-reinvest, plus $48M/yr performance bonuses | Full text read (govinfo) 2026-08-14. The paper's source for the 2002 narrowing sentence in @sec-related; since 2026-11-19 the §4118 and 2003-rule rows in the sweep table below supersede it for the enacted mechanics. Also the source for the observation that the 2002 design priced sampling noise into the liability rule while the 2025 tiers price point estimates. https://www.gao.gov/products/gao-07-422t |
+| GAO, "Food Stamp Program: Payment Errors and Trafficking Have Declined despite Increased Program Participation", GAO-07-422T, testimony 2007-01-31 | Pre-2002, states above the national average were sanctioned — about half of states each year; the 2002 Farm Bill moved to liability only at 95% statistical probability of exceeding 105% of the national average for 2 consecutive years, pay-or-reinvest, plus $48M/yr performance bonuses | Full text read (govinfo) 2026-08-14. The paper's source for the 2002 narrowing sentence in @sec-related; since 2026-11-19 the §4118 and 2003-rule rows in the sweep table below supersede it for the enacted mechanics. For the comparison with the 2025 tiers, it supports the 2002 side (the 2002 design priced sampling noise into liability); the 2025 side, tiers keyed to point estimates, rests on P.L. 119-21 §10105 (developments and sweep tables). https://www.gao.gov/products/gao-07-422t |
 | Goldstein & Spiegelhalter, "League Tables and Their Limitations: Statistical Issues in Comparisons of Institutional Performance", *JRSS-A* 159(3): 385–409 (1996), DOI 10.2307/2983325 | The canonical treatment of ranking institutions under sampling noise: interval estimates, shrinkage, and the instability of league-table positions | Verified 2026-08-14 (Oxford Academic + RePEc + full-text PDFs). Pairs with Kane–Staiger as the second anchor for the tier-persistence rival prediction. https://academic.oup.com/jrsssa/article/159/3/385/7102490 |
-| Peeters & Widlak, "The digital cage: Administrative exclusion through information architecture", *Government Information Quarterly* 35(2): 175–183 (2018), DOI 10.1016/j.giq.2018.02.003 | System architecture itself as an administrative-exclusion mechanism (Dutch civil registry case) | Verified 2026-08-14 (Crossref). Frames UHIP/Benefind as members of a documented class for the event-study paper, not one-off anecdotes. |
+| Peeters & Widlak, "The digital cage: Administrative exclusion through information architecture", *Government Information Quarterly* 35(2): 175–183 (2018), DOI 10.1016/j.giq.2018.02.003 | System architecture itself as an administrative-exclusion mechanism (Dutch civil registry case) | Verified 2026-08-14 (Crossref). Bib-verified only — read before citing content claims. Could frame UHIP/Benefind as members of a documented class for the event-study paper. |
 | Peeters & Widlak, "Administrative exclusion in the infrastructure-level bureaucracy: The case of the Dutch daycare benefit scandal", *Public Administration Review* 83(4): 863–877 (2023), DOI 10.1111/puar.13615 | The consequence side: automated error attribution driving wrongful clawbacks at scale | Verified 2026-08-14 (Crossref). Bib-verified only — read before citing content claims. |
-| Press & Tanur, "The Confluence of Sociology, Statistics, and Public Policy in the Quality Control of the Food Stamps, AFDC, and Medicaid Family Assistance Programs", *Evaluation Review* 15(3): 315–332 (1991), DOI 10.1177/0193841x9101500302 | First-party retrospective spanning both CNSTAT QC panels | Verified 2026-08-14 (Crossref). The bridge to the AFDC/Medicaid companion volume (still unlocated — HHS DAB No. 948 (1988) references an NAS AFDC/Medicaid QC study; probe NAP catalog + this paper's references). Bib-verified only — read before citing content claims. |
+| Press & Tanur, "The Confluence of Sociology, Statistics, and Public Policy in the Quality Control of the Food Stamps, AFDC, and Medicaid Family Assistance Programs", *Evaluation Review* 15(3): 315–332 (1991), DOI 10.1177/0193841x9101500302 | First-party retrospective spanning both CNSTAT QC panels | Verified 2026-08-14 (Crossref). The bridge to the AFDC/Medicaid companion volume, since located (NRC 1988, sweep table; summary only, full report unread). Bib-verified only — read before citing content claims. |
 | Lawsky, "A Logic for Statutes", *Florida Tax Review* 21 (2017), DOI 10.5744/ftr.2017.0002 | Formalizing statutory logic from legal scholarship's side | Verified 2026-08-14 (Crossref; also SSRN 3088206). Queue-4 anchor. |
 | Lawsky (co-author), "Coding the Code: Catala and Computationally Accessible Tax Law", *SMU Law Review* 75: 535 (2022), DOI 10.25172/smulr.75.3.4 | Legal-scholarship treatment of the Catala line the paper already cites | Verified 2026-08-14 (Crossref matched Lawsky as author). Confirm full coauthor list before a bib entry. |
 | Homonoff & Somerville, "Program Recertification Costs: Evidence from SNAP", *AEJ: Economic Policy* 13(4): 271–298 (2021) | Random assignment of recertification interview dates in San Francisco: late-month dates cut recertification by over 20%, average $600 lost benefits, quarter off SNAP over a year | Anchor for burden-driven churn as an error-process channel; frames Kentucky's Benefind mitigation (6→12-month recertification) as itself error-relevant; source of rival predictions for design 2. https://www.nber.org/papers/w27311 |
-| Abadie, "Using Synthetic Controls: Feasibility, Data Requirements, and Methodological Aspects", *Journal of Economic Literature* 59(2): 391–425 (2021) | The methodological survey: where synthetic controls are reliable and where they fail | The formal citation behind the event-study machinery; its reliability conditions are the checklist our Oregon run and the coming RI/KY runs must be argued against. https://www.aeaweb.org/articles?id=10.1257%2Fjel.20191450 |
+| Abadie, "Using Synthetic Controls: Feasibility, Data Requirements, and Methodological Aspects", *Journal of Economic Literature* 59(2): 391–425 (2021) | The methodological survey: where synthetic controls are reliable and where they fail | The formal citation behind the event-study machinery; its reliability conditions are the checklist our Oregon run and the RI/KY runs (now reported) must be argued against. https://www.aeaweb.org/articles?id=10.1257%2Fjel.20191450 |
 | Abadie, Diamond & Hainmueller, "Synthetic Control Methods for Comparative Case Studies: Estimating the Effect of California's Tobacco Control Program", *JASA* 105(490): 493–505 (2010) | The canonical single-treated-unit method with placebo-in-space permutation inference | The direct methodological ancestor of the design-1 estimator; permutation inference as implemented is theirs. |
 | GAO, *Federal and State Liability for Inaccurate Payments of Food Stamp, AFDC, and SSI Program Benefits* (RCED-84-155, 1984) | Documents the first sanction regime: food stamp error-rate thresholds of 9% (FY1983), 7% (FY1984), 5% (FY1985); state liability tied to federally reimbursed administrative costs; waiver and reinvestment machinery | The direct precedent for cost sharing keyed to noisy error rates — thresholds stepping down while measurement noise stayed put; the NRC 1987 panel is its institutional response, and the paper's OBBBA analysis inherits this lineage. https://gao.justia.com/social-security-administration/1984/4/federal-and-state-liability-for-inaccurate-payments-of-food-stamp-afdc-and-ssi-program-benefits-rced-84-155 |
 | DOJ False Claims Act settlements over SNAP QC manipulation (2016–2021): Virginia, Wisconsin, Alaska, Texas ($15M+), Mississippi, Louisiana, Florida ($17.5M), Tennessee ($6.85M); Osnes Consulting ($751,571); $67M+ recovered | A USDA-OIG nationwide audit found third-party consultants advised states to diminish identified QC errors (2008–2013); states and the consultant settled FCA liability | The paper's "documented manipulation history" now cites named federal records rather than a gloss; the bunching design (design 4) has its motivating episode — discretion demonstrably responded to the measurement system. https://www.justice.gov/opa/pr/texas-health-and-human-services-commission-agrees-pay-over-15-million-resolve-false-claims · https://justice.gov/opa/pr/florida-department-children-and-families-agrees-pay-175-million-resolve-false-claims-act · https://www.justice.gov/usao-edwa/pr/consultant-agrees-pay-751571-settle-false-claims-act-liability-alleged-falsification |
@@ -62,20 +65,21 @@ in it; claims seen only in secondary coverage sit in queue 9 below.
 A note on the delay threshold (2026-11-19): CRS, Brookings and Corinth
 write it as a rate of 13.33% or higher. The enacted test is the rate
 multiplied by 1.5 being equal to or above 20 percent (7 U.S.C.
-2013(a)(2)(B)(iii), from P.L. 119-21 §10105), so the cutoff is
-13.333…%: a published two-decimal rate of 13.33% does not qualify and
-13.34% does, as `app/public/app.js` encodes. Rows below keep each
-source's own wording.
+2013(a)(2)(B)(iii), from P.L. 119-21 §10105). Applied to rates at
+their published two-decimal precision, 13.33% fails the test and
+13.34% passes, as `app/public/app.js` encodes; the statute does not
+say at what precision USDA applies it. Rows below keep each source's
+own wording.
 
 | Work | Verified claim | Bears on |
 |---|---|---|
 | USDA, *Supplemental Nutrition Assistance Program: Payment Error Rates, Fiscal Year 2025* (dated 2026-06-24) | National rate 10.62% (overpayments 9.28%, underpayments 1.33%); QC tolerance threshold $57 | The simulator's locked FY2025 rates. All 53 `official_fy2025` values and `national.fy2025` in `app/public/data.json` match the table to two decimals (differential check run 2026-10-24). https://www.fns.usda.gov/sites/default/files/resource-files/snap-qcfy25-per.pdf |
 | S. 5526, *Agricultural Act of 2026* (Boozman) | Original measure reported by Senate Agriculture on 2026-09-24 without written report; placed on the Senate calendar under General Orders (Calendar No. 683). Congress.gov lists no later action as of 2026-11-18, and one CBO cost estimate (not yet read) | Status record: pending, not enacted. https://www.congress.gov/bill/119th-congress/senate-bill/5526/all-actions |
-| CRS, *Senate Committee Reports a Farm Bill That Would Delay Onset of States Sharing SNAP Benefit Costs* (IN12723, updated 2026-10-05; still the current version on 2026-11-18) | S. 5526 would start benefit cost sharing in FY2029, keyed to the lower of the FY2026 or FY2027 rate; delay to FY2030 states at 13.33% or higher in both FY2025 and FY2026; and raise the top share from 15% to 20% from FY2031. The House-passed H.R. 7567 keeps current law. USDA has issued no regulations or guidance, and CRS's figure assumes cost sharing keys to the point estimate | The statute the simulator encodes could change before the first bill: the election pair moves from {FY2025, FY2026} to {FY2026, FY2027}, the delay test becomes a two-year conjunction, and a 20% tier enters. CRS's point-estimate assumption matches the statute: §10105 adopts the section 16(c)(2) definition (7 U.S.C. 2025(c)(2)(A)), "the sum of the point estimates" of the over- and underpayment rates, which P.L. 119-21 leaves unamended (checked 2026-11-18). What USDA has not yet set out is implementation. https://www.everycrsreport.com/reports/IN12723.html |
-| Bergh & Rosenbaum (CBPP), "New Data Underscore SNAP Cost Shift's Harm to Low-Income Families and State Budgets" (2026-07-23) | On FY2025 point estimates: 9 states and the Virgin Islands below 6%; 6 states at 5%; 16 at 10%; 13 and Guam at 15%; 6 states and DC delayed. About $9 billion shifts to states in FY2028, priced on annualized first-half FY2026 issuance. New Jersey fell from 14.33% to 6.86%, leaving the delay group for a 5% share | Independent cross-check: CBPP's delay roster (AK, DE, DC, GA, IL, NM, OR) and New York at 13.18% match the paper's. The simulator prices on FY2024 issuance (`analysis/INTERVENTIONS.md`) and reports expectations over tier odds, so reconcile issuance bases before setting CBPP's $9 billion beside the paper's summed expected bill. https://www.cbpp.org/sites/default/files/7-23-26fa.pdf |
+| CRS, *Senate Committee Reports a Farm Bill That Would Delay Onset of States Sharing SNAP Benefit Costs* (IN12723, updated 2026-10-05; still the current version on 2026-11-18) | S. 5526 would start benefit cost sharing in FY2029, keyed to the lower of the FY2026 or FY2027 rate; delay to FY2030 states at 13.33% or higher in both FY2025 and FY2026; and from FY2031 raise the share for rates of 10% or higher from 15% to 20%. The House-passed H.R. 7567 keeps current law. USDA has issued no regulations or guidance, and CRS's figure assumes cost sharing keys to the point estimate | The statute the simulator encodes could change before the first bill: the election pair moves from {FY2025, FY2026} to {FY2026, FY2027}, the delay test becomes a two-year conjunction, and the share at 10% or higher rises to 20%. CRS's point-estimate assumption matches the statute: §10105 adopts the section 16(c)(2) definition (7 U.S.C. 2025(c)(2)(A)), "the sum of the point estimates" of the over- and underpayment rates, which P.L. 119-21 leaves unamended (checked 2026-11-18). What USDA has not yet set out is implementation. https://www.everycrsreport.com/reports/IN12723.html |
+| Bergh & Rosenbaum (CBPP), "New Data Underscore SNAP Cost Shift's Harm to Low-Income Families and State Budgets" (2026-07-23) | On FY2025 point estimates: 9 states and the Virgin Islands below 6%; 6 states at 5%; 16 at 10%; 13 and Guam at 15%; 6 states and DC delayed. About $9 billion shifts to states in FY2028, priced on annualized first-half FY2026 issuance. New Jersey fell from 14.33% to 6.86%, leaving the delay group for a 5% share | Independent cross-check: CBPP's delay roster (AK, DE, DC, GA, IL, NM, OR) and New York at 13.18% match the paper's. The deployed simulator prices its draws on FY2024 QC-weighted issuance (about $91.24 billion summed across the 53 jurisdictions; `scripts_build_data.py`), while `analysis/INTERVENTIONS.md` uses the official FY2024 series ($93.5 billion) and leaves out the delay. Reconcile those bases with CBPP's annualized first-half FY2026 issuance before setting its $9 billion beside the paper's summed expected bill. https://www.cbpp.org/sites/default/files/7-23-26fa.pdf |
 | Corinth (AEI COSM), "How Fixing SNAP's Payment Error Rate Formula Would Change State Cost Shares" (2026-08-19) | The rate divides error dollars by benefits paid, so an overpayment also enlarges the denominator. For a household eligible for $300, a $400 payment scores 0.25 and a $200 payment 0.50; dividing by correctly computed benefits scores both 0.33. Approximated from published FY2025 figures, every state's rate rises (0.04–5.09pp) and 16 states' FY2028 shares change, 7 of them by crossing 13.33% into the delay | A definitional sensitivity separate from sampling noise, with a perverse sign at the delay cliff: the stricter definition lowers FY2028 state bills by a net $2.70 billion. The worked example and the approximation (corrected rate = rate / (1 − over + under)) were checked by hand. The simulator encodes the statutory definition; a definitional lens is a candidate extension. https://cosm.aei.org/how-fixing-snaps-payment-error-rate-formula-would-change-state-cost-shares/ |
-| North Carolina S.L. 2026-41 (S.B. 257), §9J.14, approved 2026-07-07, creating G.S. 108A-52.2 | Passes any state benefit cost share to counties by withholding sales-tax distributions. Each county pays a flat 0.75% of its base-year sales-tax allocation plus a proportional assessment scaled by its "penalty factor", its portion of the statewide PER dollar amount. §9J.14(b) writes the FY2028 election into statute: FY2025 unless FY2026 yields a lesser obligation. Nickodem (UNC SOG, 2026-08-17) puts the FY2025 rate at 7.36% and the FY2028 share at about $150 million | The first sub-state pass-through this file has verified, and a second measurement layer. The statute does not say how PER dollars are attributed to counties. If DHHS attributes them from QC cases, county shares inherit sampling noise from few cases: the repo's FY2024 file has 955 North Carolina cases, 127 with counted errors, for 100 counties. The public file carries no county identifier, so how those cases fall across counties is unknown. The county assessment described here is proportional, with no county-level tier cutoffs. The statutory election matches the simulator's minimum-obligation election semantics. https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf · https://canons.sog.unc.edu/blog/2026/08/17/state-appropriations-act-shifts-potential-federal-snap-benefit-cost-sharing-to-north-carolina-counties/ |
-| McClurg, SNAP payment error rate tool (released 2026-06-24) | State liabilities from point estimates on FY2023 issuance, with timeliness and PAI correlations and CAPER profiles; no sampling uncertainty, election, or delay modeling | A nearby public tool. Correction (2026-11-18): this row first called tier odds under sampling noise the simulator's distinct contribution, but Bauer and Schanzenbach (Brookings, 2026-08-25, Appendix B) already compute one-year tier odds from published FY2023 rates and standard errors (sweep table below). Brookings' fifth bin, 13.33% or higher, is its stand-in for the delay test (see the note above this table), and each of its probabilities is for a single year. Source by source: McClurg uses point estimates only; Brookings draws each state's rate from Normal(PER, SE) for one year; the simulator resamples QC cases and carries the draws through the two-year FY2028 election and delay test; and the pre-registration adds committed drift variants. The drift variants answer the repo's backtest, where the sampling-only (`static`) specification's nominal 90% intervals cover 48% of realized next-year rates on the reconstructed-rate scale, and 78% with SDs set to the published ~1.1pp average (`static_official_1p1`; `analysis/PERSISTENCE_BACKTEST.md`). https://snap-per.joelmcclurg.ai |
+| North Carolina S.L. 2026-41 (S.B. 257), §9J.14, approved 2026-07-07, creating G.S. 108A-52.2 | Passes any state benefit cost share to counties by withholding sales-tax distributions. Every county pays a flat assessment of 0.75% of its base-year sales-tax allocation. Counties with attributable PER dollars also pay a proportional assessment: each one's assessment factor is its "penalty factor" (its portion of the statewide PER dollar amount) times its base-year sales-tax allocation, and the state share left after all flat assessments is split in proportion to those factors. Subject to further federal guidance, §9J.14(b) uses the FY2025 rate unless FY2026 yields a lesser obligation, for the first federal fiscal year that cost sharing is implemented (scheduled for FY2028). Nickodem (UNC SOG, 2026-08-17) puts the FY2025 rate at 7.36% and the FY2028 share at about $150 million | The first sub-state pass-through this file has verified, and a second measurement layer. The statute does not say how PER dollars are attributed to counties. If DHHS attributes them from QC cases, county shares could inherit sampling noise, depending on the method: the repo's FY2024 file has 955 North Carolina cases, 127 with counted errors, for 100 counties. The public file carries no county identifier, so how those cases fall across counties is unknown. The county assessment is proportional, with no county-level tier cutoffs. The statutory election matches the simulator's minimum-obligation election semantics. https://www.ncleg.gov/EnactedLegislation/SessionLaws/PDF/2025-2026/SL2026-41.pdf · https://canons.sog.unc.edu/blog/2026/08/17/state-appropriations-act-shifts-potential-federal-snap-benefit-cost-sharing-to-north-carolina-counties/ |
+| McClurg, SNAP payment error rate tool (released 2026-06-24) | State liabilities from point estimates on FY2023 issuance, with timeliness and PAI correlations and CAPER profiles; no sampling uncertainty, election, or delay modeling | A nearby public tool. Correction (2026-11-18): this row first called tier odds under sampling noise the simulator's distinct contribution, but Bauer and Schanzenbach (Brookings, 2026-08-25, Appendix B) already compute one-year tier odds from published FY2023 rates and standard errors (sweep table below). Brookings' fifth bin, 13.33% or higher, is its stand-in for the delay test (see the note above this table), and each of its probabilities is for a single year. Source by source: McClurg uses point estimates only; Brookings computes each state's one-year bin probabilities under a Normal(PER, SE) sampling distribution; the simulator resamples QC cases and carries the draws through the two-year FY2028 election and delay test; and the pre-registration adds committed drift variants. The drift variants (pre-registration, 2026-08-13) bear on the repo's later backtest (2026-08-26), where the sampling-only (`static`) specification's nominal 90% intervals cover 48% of realized next-year rates on the reconstructed-rate scale, and 78% with SDs set to the published ~1.1pp average (`static_official_1p1`; `analysis/PERSISTENCE_BACKTEST.md`). https://snap-per.joelmcclurg.ai |
 
 ## October 2026 queue sweep (verified 2026-10-25; checked 2026-11-18)
 
@@ -111,7 +115,7 @@ either paper rests a sentence on an unmarked row, re-open the source.
 | USDA OIG, *Semiannual Report to Congress*, No. 80, FY2018 second half (2018-11). [Full text](https://www.oig.usda.gov/sites/default/files/reports/2026-07/sarc2018_2nd_half_508.pdf) | Recommendations 1 and 11 of the 2015 audit were still awaiting final action | Recommendation tracking, not a new audit |
 | Mills, Laliberty & Rodger, *Food Stamp Certification Periods and Payment Accuracy: State Experience During 1997–2001*, ERS E-FAN-04-012 (2004-11). [Full text](https://ers.usda.gov/sites/default/files/_laserfiche/publications/43574/33355_efan04012.pdf) | A QC-based Markov model predicts lower participation from more frequent recertification of earnings cases. The case error-rate response flips sign across base years. Simulations, not causal estimates | Rival prediction 2's pairing of falling participation with an ambiguous error direction has a 2004 modeling ancestor |
 | Logan, Rhodes & Sabia, *Food Stamp Program Costs and Error Rates, 1989–2001*, ERS CCR-15 (2006-01). [Full text](https://ers.usda.gov/sites/default/files/_laserfiche/publications/86030/CCR-15.pdf) | Models administrative effort against an index combining positive and negative case errors. Cost measurement is inconsistent, and automation effects could not be isolated | Earlier QC-based production research. Motivates using concrete system events over spending proxies |
-| Logan, Kling & Rhodes, *Food Stamp Program Certification Costs and Errors, 1989–2005*, ERS CCR-45 (2008-06). [Full text](https://www.govinfo.gov/content/pkg/GOVPUB-A93-PURL-gpo16513/pdf/GOVPUB-A93-PURL-gpo16513.pdf) | Short certification periods and simplification both go with a lower composite error index (not official dollar rates). Automation spending failed as a proxy; the report proposes studying specific automation changes | Associations only, and burden is not measured: shorter certification periods, which add household burden, and simplification, which reduces it, both go with lower measured error. Supports the events paper's system-migration design |
+| Logan, Kling & Rhodes, *Food Stamp Program Certification Costs and Errors, 1989–2005*, ERS CCR-45 (2008-06). [Full text](https://www.govinfo.gov/content/pkg/GOVPUB-A93-PURL-gpo16513/pdf/GOVPUB-A93-PURL-gpo16513.pdf) | Short certification periods and simplification both go with a lower composite error index (not official dollar rates). Automation spending failed as a proxy; the report proposes studying specific automation changes | Associations only, and burden is not measured. A hypothesis for the events paper: if shorter periods add household burden and simplification reduces it, lower measured error can come with either. Supports the events paper's system-migration design |
 | McGill, Thorn, Cody, Wagner, Ramaswamy & Cunnyngham, *Feasibility of Revising the SNAP Quality Control Review Process* (Insight Policy Research for FNS, 2019-12), Appendix F. [Full text](https://fns-prod.azureedge.us/sites/default/files/resource-files/SNAPQC_Feasibility.pdf) † | Draws 200 replicate files per sample-reduction scenario from 2016 QC data and finds substantial added state-level uncertainty. The estimator uses weighted household error proportions, so it measures the uncertainty that smaller samples add, not total uncertainty in the dollar rate | A second QC-resampling predecessor, from inside FNS |
 
 ### Queue 3: administrative burden and churn
@@ -125,7 +129,7 @@ either paper rests a sentence on an unmarked row, re-open the source.
 | Sunstein, "Sludge Audits", *Behavioural Public Policy* 6(4): 654–673 (issue 2022; online 2020-01-06), DOI [10.1017/bpp.2019.32](https://doi.org/10.1017/bpp.2019.32) | From the abstract: proposes regular audits of excessive or unjustified procedural frictions | An established audit concept. No SNAP rate effect |
 | OECD, *Fixing Frictions: "Sludge Audits" around the World*, Public Governance Policy Paper 48 (2024-06-12), DOI [10.1787/5e9bb35c-en](https://www.oecd.org/en/publications/fixing-frictions-sludge-audits-around-the-world_5e9bb35c-en.html) | Ten case studies and nine practice principles. New South Wales maps steps, waiting, effort and inclusion without one aggregate score, and treats justified eligibility checks as legitimate | Burden measurement beyond payment errors |
 | Sunstein & Gosset, "Optimal Sludge? The Price of Program Integrity", *Duke Law Journal Online* 70: 74–90 (2020). [Record](https://scholarship.law.duke.edu/dlj_online/74/) | From the abstract: eligibility requirements screen out eligible as well as ineligible applicants; reviews competing normative approaches and a pilot survey | The access–integrity tradeoff predates OBBBA |
-| Wu & Meyer, "Certification and Recertification in Welfare Programs: What Happens When Automation Goes Wrong?", *AEJ: Economic Policy*, forthcoming; NBER WP 31437 (2023). [AEA record](https://www.aeaweb.org/articles?id=10.1257/pol.20250309) † | From October 2007, Indiana rolled out IBM's automated processing of applications and recertifications in three county waves, reaching 59 of 92 counties before the rollout halted in January 2009. The system automated caseworker assistance, and the state kept final eligibility determinations. Four quarters after rollout, treated counties had 15% fewer SNAP individuals. Needier recipients exited at recertification, while less needy applicants were screened out at entry. Appendix Figure A8 shows, descriptively, Indiana's QC overpayment rate falling sharply after 2008 relative to the U.S. The AEA page lists DOI 10.1257/pol.20250309, which was not yet registered on 2026-11-18 | A predecessor on automated welfare processing and participation. Its QC overpayment chart is descriptive; the events paper estimates synthetic-control effects on QC outcomes and decomposes them |
+| Wu & Meyer, "Certification and Recertification in Welfare Programs: What Happens When Automation Goes Wrong?", *AEJ: Economic Policy*, forthcoming; NBER WP 31437 (2023). [AEA record](https://www.aeaweb.org/articles?id=10.1257/pol.20250309) † | From October 2007, Indiana rolled out IBM's automated processing of applications and recertifications in three county waves, reaching 59 of 92 counties before the rollout halted in January 2009. The system automated caseworker assistance, and the state kept final eligibility determinations. Four quarters after rollout, treated counties had 15% fewer SNAP individuals than untreated counties. Needier recipients exited at recertification, while less needy applicants were screened out at entry. Appendix Figure A8 shows, descriptively, the share of Indiana's QC cases with overpayments falling sharply after 2008 relative to the U.S. (a share of cases, not the official dollar rate). The AEA page lists DOI 10.1257/pol.20250309, which was not yet registered on 2026-11-18 | A predecessor on automated welfare processing and participation. Its chart of the overpaid share of QC cases is descriptive; the events paper estimates synthetic-control effects on QC outcomes and decomposes them |
 | Cook, Cox & East, "SNAP Work Requirements, Administrative Burden, and Procedural Denials", *AEA Papers and Proceedings* 116: 309–313 (2026), DOI [10.1257/pandp.20261086](https://www.aeaweb.org/articles?id=10.1257/pandp.20261086) | In one state's administrative data, removing ABAWD work requirements reduced procedural denials | Procedural denials as an observable for rival prediction 2 |
 
 ### Queue 5: public-sector IT implementation failure
@@ -158,7 +162,7 @@ either paper rests a sentence on an unmarked row, re-open the source.
 | 45 CFR 261.50 (TANF work-participation penalty), with 261.52 and 262.6. [eCFR](https://www.ecfr.gov/current/title-45/subtitle-B/chapter-II/part-261/subpart-E/section-261.50) † | The base penalty is 5% of the adjusted State Family Assistance Grant after a penalty-free year, rising 2 points for each consecutive penalty year, capped at 21%. Reasonable cause and corrective compliance can avert it | Penalizes participation shortfalls through the grant, not benefit costs through error rates. Escalates with persistence |
 | GAO-05-821, *Welfare Reform: HHS Should Exercise Oversight to Help Ensure TANF Work Participation Is Measured Consistently across States* (2005-08-19). [Record](https://www.gao.gov/products/gao-05-821) | Differences in countable activities, reported hours and controls undermined comparisons. Stricter measurement could raise penalty exposure and push states toward separate programs | Measurement practice shapes accountability outcomes |
 | GAO-10-525, *Temporary Assistance for Needy Families: Implications of Recent Legislative and Economic Changes for State Programs and Work Participation Rates* (2010-05-28). [Record](https://www.gao.gov/products/gao-10-525) | Twenty-nine states served selected families through solely state-funded programs outside the participation-rate denominator, nearly all starting after the Deficit Reduction Act | A denominator response that need not cost families assistance |
-| 20 CFR 602.43 (UI quality control), with 602.40 and 602.42. [eCFR](https://www.ecfr.gov/current/title-20/chapter-V/part-602) † | DOL may use neither sanctions nor funding incentives to influence the achievement of specified state error rates. Under 602.42, a state found after notice and hearing not to maintain a compliant QC program loses eligibility for Title III grants; 602.40 lets DOL allocate added resources for QC analysis and corrective action | A design that deliberately separates measured error rates from money |
+| 20 CFR 602.43 (UI quality control), with 602.40 and 602.42. [eCFR](https://www.ecfr.gov/current/title-20/chapter-V/part-602) † | DOL may use neither sanctions nor funding incentives to influence the achievement of specified state error rates. Under 602.42, a state the Secretary finds, after reasonable notice and opportunity for a hearing, has not implemented or maintained a compliant QC program is ineligible for Title III grants until it complies; 602.40 lets DOL allocate added resources for QC analysis and corrective action | A design that deliberately separates measured error rates from money |
 | GAO-02-697, *Unemployment Insurance: Increased Focus on Program Integrity Could Reduce Billions in Overpayments* (2002-07-12). [Record](https://www.gao.gov/products/gao-02-697) | UI performance management emphasized payment speed over accuracy and made limited use of administrative funding for integrity | Accuracy, speed and remediation funding are separate design dimensions |
 | Lachowska, Mas & Woodbury, "Poor Performance as a Predictable Outcome: Financing the Administration of Unemployment Insurance", *AEA Papers and Proceedings* 112: 102–106 (2022), DOI [10.1257/pandp.20221073](https://www.aeaweb.org/articles?id=10.1257/pandp.20221073) | Treats UI administrative financing as a federal–state principal–agent problem, with descriptive workload–performance evidence | A framework precedent. No causal estimate |
 
@@ -172,7 +176,7 @@ either paper rests a sentence on an unmarked row, re-open the source.
 | Mellers, Hertwig & Kahneman, "Do Frequency Representations Eliminate Conjunction Effects? An Exercise in Adversarial Collaboration", *Psychological Science* 12(4): 269–275 (2001), DOI [10.1111/1467-9280.00350](https://journals.sagepub.com/doi/abs/10.1111/1467-9280.00350); erratum DOI 10.1111/1467-9280.00399 | Opposing researchers agreed on tests in advance, with an arbiter. The erratum withdraws the novelty claim and credits an earlier collaboration | Our process is adversarial review; scientific opponents did not jointly design tests |
 | IARPA, "IARPA Announces Publication of Data from the Good Judgment Project" (2017-04-28). [Release](https://www.iarpa.gov/newsroom/article/iarpa-announces-publication-of-data-from-the-good-judgment-project) | Millions of forecasts across four years of the ACE program, later released publicly | Policy-relevant forecasting tournaments exist. No evidence the forecasts were hash-committed |
 | Metaculus, FAQ, and question 7346 on July 2021 initial jobless claims. [FAQ](https://www.metaculus.com/faq/) · [Question](https://www.metaculus.com/questions/7346/initial-jobless-claims-july-2021/) | Probabilistic forecasts with resolution criteria and revision until close, including an administrative statistic | Public forecasting of policy statistics exists |
-| Cramer et al., "The United States COVID-19 Forecast Hub dataset", *Scientific Data* 9: 462 (2022), DOI [10.1038/s41597-022-01517-w](https://doi.org/10.1038/s41597-022-01517-w) † | Real-time model forecasts were timestamped in public GitHub and Zoltar archives, and Git tags preserved each week's ensemble inputs. Targets came from HHS reports | Public, commit-versioned model forecasts of later-released administrative statistics predate this project |
+| Cramer et al., "The United States COVID-19 Forecast Hub dataset", *Scientific Data* 9: 462 (2022), DOI [10.1038/s41597-022-01517-w](https://doi.org/10.1038/s41597-022-01517-w) † | Real-time model forecasts were timestamped in public GitHub and Zoltar archives. From February 2021, weekly Git tags recorded the repository version used for each COVIDhub ensemble. Ground truth came from JHU CSSE for cases and deaths and from HealthData.gov (HHS reports) for hospitalizations | Public, timestamped and Git-versioned model forecasts of later-reported surveillance counts predate this project |
 | CDC, COVID-19 Forecast Hub repository protocol (accessed 2026-10-25). [README](https://raw.githubusercontent.com/CDCgov/covid19-forecast-hub/main/README.md) · [Model outputs](https://raw.githubusercontent.com/CDCgov/covid19-forecast-hub/main/model-output/README.md) | Model forecasts of NHSN and NSSP statistics arrive as pull requests against fixed deadlines and release schedules. Previous-week nowcasts can use preliminary data | The same precedent in a live protocol |
 
 ### Queue 8: small-N event studies and synthetic control
@@ -194,8 +198,8 @@ effects.
 
 | Work | Verified claim | Bears on |
 |---|---|---|
-| Molin, "Is SNAP Screener Accurate? Testing the Calculator Against the SNAP Quality Control Data", SNAP Screener (2025-10-17; updated 2026-07). [Post](https://www.snapscreener.com/blog/qc-data) † | Tests an independent benefit calculator against 37,009 FY2023 QC records, skipping eligibility screening: 98.64% agree within $2. The validation surfaced corrections to historical utility and medical-deduction parameters | Validating benefit code against QC records predates the oracle. Molin compares final benefits within $2 and skips eligibility screening; the main paper requires zero-dollar agreement at six computation stages per case (`paper/index.qmd`). Separate from the cited `@giannella_snapqc` software |
-| Bauer & Schanzenbach, "The SNAP state cost-shift policy leaves the program's existence to chance", Brookings (2026-08-25). [Article](https://www.brookings.edu/articles/the-snap-state-cost-shift-policy-leaves-the-programs-existence-to-chance/) † | Appendix B computes the probability of each of the five OBBBA bins from FY2023 published rates and standard errors under a Normal(PER, SE) sampling distribution, without shrinkage. The fifth bin is 13.33% or higher, Brookings' stand-in for the delay test (see the note above the developments table). Each probability is for a single year's draw | Overlaps the tier-lottery result, using published standard errors where the simulator resamples cases. The two-year FY2028 election and delay test are outside its calculation. This file makes no priority claim either way |
+| Molin, "Is SNAP Screener Accurate? Testing the Calculator Against the SNAP Quality Control Data", SNAP Screener (2025-10-17; updated 2026-07). [Post](https://www.snapscreener.com/blog/qc-data) † | Tests an independent benefit calculator against 37,009 FY2023 QC records, skipping eligibility screening: 98.64% agree within $2. The validation surfaced corrections to historical utility and medical-deduction parameters | Validating benefit code against QC records predates the oracle. Molin compares final benefits within $2 and skips eligibility screening; the main paper requires zero-dollar agreement on six computed values for each in-scope case, taking eligibility findings and other adjudicated facts as inputs (`paper/index.qmd`). Separate from the cited `@giannella_snapqc` software |
+| Bauer & Schanzenbach, "The SNAP state cost-shift policy leaves the program's existence to chance", Brookings (2026-08-25). [Article](https://www.brookings.edu/articles/the-snap-state-cost-shift-policy-leaves-the-programs-existence-to-chance/) † | Appendix B computes, for each state, the one-year probability of each of the five OBBBA bins under a Normal(PER, SE) sampling distribution from FY2023 published rates and standard errors, without shrinkage; it describes no simulation procedure. Figure B1 labels the fifth bin 13.33% or higher, Brookings' stand-in for the delay test (see the note above the developments table); the saved copy of the appendix's text list drops the "13." from that label, and its closing caveat writes >13.33% | Overlaps the tier-lottery result, using published standard errors where the simulator resamples cases. The two-year FY2028 election and delay test are outside its calculation. This file makes no priority claim either way |
 | Bauer & Schanzenbach, "SNAP cuts in the One Big Beautiful Bill Act will significantly impair recession response", Brookings (2025-10-08). [Article](https://www.brookings.edu/articles/snap-cuts-in-the-one-big-beautiful-bill-act-will-significantly-impair-recession-response/) | Describes how a state with a high, delayed rate moves into positive cost sharing when its rate falls | The delay's perverse incentive was described in 2025 |
 | Bauer, Cole, Patt & Powell, "SNAP payment error rates by state, FY 2003–25", Brookings interactive (2026-06-25). [Interactive](https://www.brookings.edu/articles/snap-payment-error-rates-by-state-fy-2003-24/) | Historical state rates, cost-share boundaries and FY2025 placements | The June Brookings item, distinct from the August analysis |
 | Bleich, Hamad & Plata-Nino, "The Challenges of Linking SNAP State Cost Sharing to Payment Error Rates", *JAMA Health Forum* 7(10): e264880 (2026-10-15), DOI [10.1001/jamahealthforum.2026.4880](https://jamanetwork.com/journals/jama-health-forum/fullarticle/2855585) | A qualitative critique: small QC samples, random annual variation, budget unpredictability, review and coding changes, and access incentives | The measurement argument, made qualitatively |
@@ -221,9 +225,9 @@ effects.
 | NASBO, *Summaries of Fiscal Year 2027 Proposed Budgets* (2026-04-07; updated 06-02). [PDF](https://higherlogicdownload.s3.amazonaws.com/NASBO/9d2d2db1-c943-4f1b-b750-0fca152d64c2/UploadedImages/Issue%20Briefs%20/Proposed_Budget_Summaries_FY27_6_2__S_.pdf) | Proposed SNAP administrative backfills, payment-accuracy tools, staffing, systems and QC funding across states | Budget observables for operational responses |
 | Code for America, "Reducing Payment Error Rates for SNAP" (2025-12-11). [Post](https://codeforamerica.org/news/reducing-payment-error-rates-for-snap/) | Recommends targeted QA, worker tools, better change reporting and separate evaluation, while watching timeliness and procedural denials | Practitioner alternatives to tightening |
 | Nava PBC, "Nava awarded contract to reduce SNAP payment error rate in Pennsylvania" (2025-12-23). [Announcement](https://www.navapbc.com/news/pennsylvania-snap-hr1) | Automation and tools for Pennsylvania DHS | An intervention in progress, with no evaluated effect |
-| Vardr Partners, Benefits Gateway exposure table and FY2028 projection brief (2026-09). [Table](https://vardrpartners.com/products/benefits-gateway) | FY2025 rates × April 2026 issuance × 12, with deferrals marked. The lane recorded $8.32 billion first-year exposure on 2026-10-25. A static fetch on 2026-11-18 showed no figure. A static fetch on 2026-11-19 showed $8.31 billion across 46 non-deferred jurisdictions, plus $1.51 billion deferred to FY2029 for 7 | A commercial exposure interface on point rates |
+| Vardr Partners, Benefits Gateway exposure table and FY2028 projection brief (2026-09). [Table](https://vardrpartners.com/products/benefits-gateway) | FY2025 rates set each jurisdiction's statutory tier and any deferral; the page multiplies the tier's cost share by annualized issuance (monthly issuance × 12, April 2026, with March 2026 for Nevada and Guam and April 2025 for Arizona). California's 10.93% maps to a 15% share: about $1.79 billion on $11.92 billion. A static fetch on 2026-11-19 showed $8.31 billion across 46 non-deferred jurisdictions, plus $1.51 billion deferred to FY2029 for 7. The September brief was not read | A commercial exposure interface on point rates. The lane reported $8.32 billion on 2026-10-25 with no saved capture, and a 2026-11-18 static fetch showed no figure, so the total moves with the page's data |
 | Higgins Strategy, *Every State Dollar*, Study XIX (2026-10-12). [Study](https://higginsstrategy.com/studies/every-state-dollar/) † | Exhibit 9: $11.1 billion a year at FY2025 benefit levels and rates, labeled arithmetic rather than a forecast | A point-rate baseline, not comparable to delay-adjusted expected bills |
-| Rachidi, "SNAP's New Cost Share Requirement Is a Blunt, But Necessary Tool", AEI COSM (2026-07-28). [Commentary](https://cosm.aei.org/snaps-new-cost-share-requirement-is-a-blunt-but-necessary-tool/) † | Argues that states should cut errors by improving operations rather than by restricting eligibility or raising costs, and calls the cost share a blunt but necessary integrity tool | The integrity case for the policy. Queue 9 had attributed this piece to Corinth |
+| Rachidi, "SNAP's New Cost Share Requirement Is a Blunt, But Necessary Tool", AEI COSM (2026-07-28). [Commentary](https://cosm.aei.org/snaps-new-cost-share-requirement-is-a-blunt-but-necessary-tool/) † | Argues that suspending SNAP operations or delaying the FY2028 cost share would not address the causes of high error rates, and that states should keep improving operations instead; calls the cost share a blunt but necessary integrity tool | The integrity case for the policy. Queue 9 had attributed this piece to Corinth |
 
 Lineage, not new competitors: Giannella and Molin's `snap_qc` is already
 cited as `@giannella_snapqc`; Mathematica's QC documentation is already
@@ -280,27 +284,31 @@ Not citable until read.
    B, from published standard errors); validating benefit code against
    QC records (Molin 2025); predictions of unreleased government data as
    preregistration (Nosek et al. 2018, one example); public, timestamped,
-   Git-versioned model forecasts of later-released administrative
-   statistics (Cramer et al. 2022); the delay's
+   Git-versioned model forecasts of later-reported surveillance counts
+   (Cramer et al. 2022); the delay's
    perverse incentive (Brookings 2025; CBPP 2026 on New Jersey); and
    automated caseworker assistance and participation, with a
-   descriptive QC overpayment chart (Wu & Meyer). Lane D
+   descriptive chart of the overpaid share of QC cases (Wu & Meyer). Lane D
    found no explicit priority claim in the main paper's abstract or
    introduction, but both papers' related-work sections should cite
    these. Those are paper edits, outside this file.
 2. **Comparators that key to confidence bounds exist.** The 2002 SNAP
    rule required a 95% probability of exceeding 105% of the national
    measure, and today's PERM disallowance subtracts three percentage
-   points from the lower bound of a 95% interval and, when the result
-   is positive, withholds that share of federal medical assistance
-   funds. SNAP's 2025 tiers key to the point estimate
+   points from the lower bound of a 95% interval (underpayments
+   excluded) and, when the result is positive, sets a disallowance of
+   that share of federal medical assistance funds, which a good-faith
+   waiver can eliminate. SNAP's 2025 tiers key to the point estimate
    by statute: §10105 adopts the section 16(c)(2) definition, "the sum
    of the point estimates" of the over- and underpayment rates (7
    U.S.C. 2025(c)(2)(A)), which P.L. 119-21 leaves unamended. CRS notes
    USDA has issued no regulations or guidance. TANF's
-   penalty escalates with persistence, and UI's rules bar DOL from
-   using sanctions or funding incentives to influence the achievement
-   of specified error rates.
+   penalty escalates with persistence. UI's rules bar DOL from using
+   sanctions or funding incentives to influence the achievement of
+   specified error rates. Their sanction is ineligibility for Title III
+   grants, after reasonable notice and opportunity for a hearing, for a
+   state that has not implemented or maintained a compliant QC program,
+   until it complies.
 3. **The rival predictions need more rivals.** Operational
    improvement (HHS OIG 1988; APHSA, NASBO and Code for America in
    2025–26), reporting rules that change what counts as an error
@@ -308,7 +316,8 @@ Not citable until read.
    completed reviews (McGill et al. 2016) all compete with tightening
    and measurement pressure. Dated notes on predictions 1–3 below
    carry most of these; GAO-10-525's denominator response and Code for
-   America appear only in this list.
+   America appear in their own rows and this list, but not in the
+   notes.
 4. **The events paper's pooled test needs a wording fix.** The RI and
    KY donor-placebo dictionaries are identical (42 of 42 entries for
    each outcome), because the donor pools, years and fitting procedure
@@ -400,7 +409,7 @@ above.
    first report (due 2027-02-01); other states' pass-through or
    appropriation statutes; the CBO estimate for S. 5526.
 
-## Rival predictions to state before fiscal 2027 outcomes
+## Rival predictions
 
 To be drafted against verified sources only: what burden theory
 predicts states do under cost sharing (tighten verification →
@@ -409,13 +418,15 @@ churn up, takeup down, measured error direction ambiguous); what the
 the ranking-stability literature implies about year-to-year tier
 persistence absent any behavioral response.
 
-## Rival predictions — first draft (2026-08-14, verified anchors only)
+### First draft (2026-08-14, verified anchors only)
 
 Statements to commit before any fiscal 2027 outcome publishes; each
 rests only on the anchor table above plus this repository's artifacts.
-*Note (2026-11-19):* prediction 1 is scored on the fiscal 2026 rates,
-which the pre-registration expects around mid-2027 by precedent, so it
-must be committed before they publish. The dated notes below
+*Note (2026-11-19; corrected 2026-11-29):* prediction 1 concerns the
+fiscal 2026 rates, which the pre-registration expects around mid-2027
+by precedent (calendar 2027), so it must be committed before they
+publish. No registered procedure scores it as drafted; the note under
+it says what the registered procedures measure. The dated notes below
 (2026-11-18) also draw on the sweep tables.
 
 1. **Ranking-stability null (Goldstein–Spiegelhalter; Kane–Staiger).**
@@ -434,13 +445,16 @@ must be committed before they publish. The dated notes below
    specification's nominal 90% intervals cover 48% of realized
    next-year rates on the reconstructed-rate scale, and 78% with SDs
    at the published ~1.1pp average (`analysis/PERSISTENCE_BACKTEST.md`).
-   No registered test takes this prediction's all-state form. The
-   closest registered check is the tail-share drift trigger, which
-   classifies the year as drifted when 8 or more of 53 jurisdictions
-   fall outside their two-year band. The confirmatory test compares
-   above-cut with below-cut window states; in the pre-registration's
-   committed drift worlds its false-positive rate is 10.5% and 11.4%
-   (delay test 9.15% and 11.15%). The first version of this note said
+   No registered procedure scores this prediction's all-state form, so
+   as drafted it is unscored. The registered procedures measure
+   narrower things. The confirmatory test compares null-relative
+   fiscal 2026 ranks of window states above and below the tier cuts.
+   The secondary test looks for upward movement in the delay window.
+   The tail-share drift trigger is a diagnostic: it classifies the
+   year as drifted when 8 or more of 53 jurisdictions fall outside
+   their two-year band. In the pre-registration's committed drift
+   worlds the confirmatory test's false-positive rate is 10.5% and
+   11.4% (delay test 9.15% and 11.15%). The first version of this note said
    rejection was likely with no response; the committed simulations do
    not support that for the registered tests. A rejection alone cannot
    say whether drift, burden or measurement produced it (lane C).
@@ -462,18 +476,20 @@ must be committed before they publish. The dated notes below
    against.
 3. **Measurement-side response (NRC 1987; GAO-07-422T; the DOJ
    record).** The 1987 panel's diagnosis and the settlement history
-   both predict pressure lands on the measurement pipeline first —
-   sampling plans, review practice, arbitration — because that is the
-   cheapest margin. Distinguishing observable: cause-mix and
+   both suggest pressure can land on the measurement pipeline —
+   sampling plans, review practice, arbitration. *Correction
+   (2026-11-29):* the first draft said this margin moves first because
+   it is cheapest; no cited source establishes its cost or timing.
+   Distinguishing observable: cause-mix and
    adjudication-stage shifts (the wedge components) without matching
    movement in file-computable error.
-   *Note (2026-11-18):* "first, because cheapest" is not established.
-   The 2015 OIG audit and the 2016 completion study verify measurement
+   *Note (2026-11-18):* The 2015 OIG audit and the 2016 completion study verify measurement
    margins, but neither establishes their cost or timing, and DAB 948
    shows a dispute over how errors are valued being sent back for
    recalculation. In HHS OIG's 1988 inspection, respondents under
    Medicaid's disallowance regime reported operational improvement;
-   for SNAP's cost share that rival response is a hypothesis. So the observable should also track
+   for SNAP's cost share that rival response is a hypothesis. So the
+   observable should also track
    training, staffing and corrective investment (APHSA, NASBO) next
    to adjudication-stage shifts.
 
@@ -487,10 +503,9 @@ must be committed before they publish. The dated notes below
    assessment amounts by county (due each February 1) supplies the
    county series to read them against.
 
-Adjudication protocol: the fiscal 2026 pre-registration's committed
-nulls arbitrate 1; 2 and 3 are directional and need the FY2026-27
-files plus elections data — state them now, score them when the files
-publish. *Note (2026-11-19):* those nulls are for fiscal 2026 rates.
-The registered tests compare above-cut with below-cut window states
-(confirmatory) and test the delay window (secondary); the note under
-prediction 1 says how they map to it.
+Adjudication protocol: 1 is unscored as drafted. The pre-registration's
+committed fiscal 2026 nulls feed its registered tests, which measure
+narrower things (see the note under 1). 2 and 3 are directional and
+need the FY2026-27 files plus elections data — state them now, score
+them when the files publish. *Correction (2026-11-29):* the first
+draft said the committed nulls arbitrate 1.
