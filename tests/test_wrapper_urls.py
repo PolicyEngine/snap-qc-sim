@@ -1,4 +1,4 @@
-"""The app's pages request only URLs that the deployment serves.
+"""Check the app's page-level URLs and their deployment routes.
 
 policyengine.org proxies /us/snap-payment-error-simulator/* to this Vercel
 app and redirects /paper/ to /paper, so a paper wrapper is served from a
@@ -21,12 +21,12 @@ pages to a closed contract that a small model checks exactly:
   relative URL comes before <base href>, which a browser would resolve
   against the page's own URL. Each page uses only the tags and
   attributes in TAGS and ATTRIBUTES, so it has no srcset, srcdoc,
-  template, noscript, object or style attribute. An inline <style> holds
-  no url(, @import, image-set( or escape, and no element other than a
-  void one is written self-closing. Anything else fails as markup this
-  test does not model.
-- URL form. Each href and src is a fragment, an exact entry in
-  OFF_APP_LINKS (on <a>) or OFF_APP_RESOURCES (on anything else), or a
+  template, noscript, object or style attribute. A stylesheet link uses
+  the default type or text/css. An inline <style> holds no url(, @import,
+  image-set( or escape, and no element other than a void one is written
+  self-closing. Anything else fails as markup this test does not model.
+- URL form. Each href and src is a fragment (on <a>), an exact entry in
+  OFF_APP_LINKS (on <a>) or OFF_APP_SCRIPTS (on <script>), or a
   plain app path. The wrappers carry no <base>; their app paths are the
   base path followed by plain segments and an optional ?v= cache key. The
   front page's <base href> is exactly the base path with a slash, and its
@@ -43,7 +43,8 @@ pages to a closed contract that a small model checks exactly:
   Vercel's CLI ignores (in any letter case) or its static builder drops
   (by exact name), such as vercel.json, are not deployed.
 - Targets. Each wrapper's URLs, in document order, serve the files in
-  EXPECTED, so no URL can move to another real file unnoticed.
+  EXPECTED, so no URL can move to another real file unnoticed. The front
+  page loads app.js as a module.
 
 It covers the pages' own href and src attributes only. The manuscripts'
 internal asset links, the stylesheets' own url() references and redirect
@@ -207,7 +208,7 @@ RAW_TEXT = frozenset(
 )
 
 # URLs that leave the app on purpose, matched exactly.
-OFF_APP_RESOURCES = frozenset(
+OFF_APP_SCRIPTS = frozenset(
     {"https://www.googletagmanager.com/gtag/js?id=G-2YHG89FY0N"}
 )
 OFF_APP_LINKS = frozenset(
@@ -331,6 +332,10 @@ class _Page(HTMLParser):
             found.setdefault(name, value)
         if tag in (*TEXT_TAGS, "style"):
             self._open = tag
+        if tag == "link" and "stylesheet" in (found.get("rel") or "").lower().split():
+            style_type = (found.get("type") or "").strip().lower()
+            if style_type not in ("", "text/css"):
+                self.problems.append(f"stylesheet type {style_type!r} is not modelled")
         for name in ("href", "src"):
             if name in found and found[name] is None:
                 # A browser reads a bare href or src as an empty URL.
@@ -423,9 +428,11 @@ def _parse(page: str) -> _Page:
 
 def _kind(page: str, tag: str, url: str) -> str:
     """Classify a URL as "fragment", "off-app", "app" or "unmodelled"."""
-    if FRAGMENT.fullmatch(url):
+    if tag == "a" and FRAGMENT.fullmatch(url):
         return "fragment"
-    if url in (OFF_APP_LINKS if tag == "a" else OFF_APP_RESOURCES):
+    if (tag == "a" and url in OFF_APP_LINKS) or (
+        tag == "script" and url in OFF_APP_SCRIPTS
+    ):
         return "off-app"
     form = FRONT_PATH if page == "index.html" else WRAPPER_PATH
     return "app" if form.fullmatch(url) else "unmodelled"
@@ -669,6 +676,17 @@ def test_wrapper_urls_serve_their_intended_targets(wrapper: str) -> None:
         assert actual == EXPECTED[wrapper], (host, page_path)
 
 
+def test_front_page_loads_the_simulator_module() -> None:
+    scripts = [
+        dict(attrs) for tag, attrs in _parse("index.html").tags if tag == "script"
+    ]
+    assert any(
+        script.get("type") == "module"
+        and (script.get("src") or "").partition("?")[0] == "app.js"
+        for script in scripts
+    ), "the front page loads app.js as a module"
+
+
 @pytest.mark.parametrize("wrapper", WRAPPERS)
 def test_wrapper_iframe_serves_its_own_manuscript(wrapper: str) -> None:
     parsed = _parse(f"{wrapper}/index.html")
@@ -785,6 +803,10 @@ def test_router_matches_live_routing(host: str, path: str, served: str | None) -
         ('<iframe src="/x" srcdoc="<p>">', "srcdoc"),
         ('<iframe src="/x"/>', "<iframe/>"),
         ("<style>@import url(/x);</style>", "@import"),
+        (
+            '<link rel="stylesheet" href="tokens.css" type="text/plain">',
+            "stylesheet type",
+        ),
         ('<link rel="stylesheet" href="/x" href="/y">', "repeats href"),
         ('<meta http-equiv="refresh" content="0;url=/x">', "http-equiv"),
         # Round 3: a character reference HTMLParser decodes differently
@@ -844,6 +866,9 @@ def test_empty_urls_are_collected_and_unmodelled() -> None:
         ("link", f"http://{SITE}{BASE}/tokens.css"),
         ("link", "https://policyengine.org/us"),
         ("iframe", "web/index.html?v=r1"),
+        ("link", "#tokens"),
+        ("script", "#module"),
+        ("link", "https://www.googletagmanager.com/gtag/js?id=G-2YHG89FY0N"),
     ],
 )
 def test_urls_outside_the_contract_fail(tag: str, url: str) -> None:
