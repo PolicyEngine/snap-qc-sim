@@ -193,7 +193,8 @@ def test_riky_fixture_pooled_placebos_equal_single_state_placebos() -> None:
     result = event_study.build_riky_results(_fixture_panel())
     donors = result["scope"]["donor_pool"]
     outcomes = result["pooled"]["permutation_inference"]
-    assert outcomes
+    # Every outcome is present, so a dropped one cannot pass by omission.
+    assert set(outcomes) == set(event_study.OUTCOMES)
     for outcome, pooled in outcomes.items():
         ri = result["units"]["RI"]["permutation_inference"][outcome]["placebo_effects"]
         ky = result["units"]["KY"]["permutation_inference"][outcome]["placebo_effects"]

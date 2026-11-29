@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Max Ghenis">
-<meta name="dcterms.date" content="2026-11-20">
+<meta name="dcterms.date" content="2026-11-29">
 
 <title>What a system replacement does to measured error: three SNAP eligibility-system migrations in the quality-control record</title>
 <style>
@@ -117,7 +117,7 @@ div.csl-indent {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">November 20, 2026</p>
+      <p class="date">November 29, 2026</p>
     </div>
   </div>
   
@@ -552,7 +552,7 @@ Table&nbsp;5: Oregon — primary outcomes and pandemic sensitivities; verdict <c
 <section id="sec-pooled" class="level2" data-number="9">
 <h2 data-number="9" class="anchored" data-anchor-id="sec-pooled"><span class="header-section-number">9</span> Pooled inference</h2>
 <p>The pooled Rhode Island–Kentucky statistic is the equal-weight mean of the two state effects: +$1.16 per case-month on the strict outcome (rank 4 of 43, p = 0.093) and −$0.29 on the client placebo (rank 43 of 43, p = 1.0). The unit rule, applied unchanged to the pooled strict and client statistics, returns <code>signal</code>. Three of the 42 single-state placebo effects match or exceed the pooled strict effect in absolute value. The pooled client effect is the smallest of all 43 because the two states’ client movements, +$3.96 and −$4.53, nearly cancel. The total rate falls 0.57 percentage points (p = 0.744) and cannot change the verdict.</p>
-<p>The reference behind that p-value holds single-state effects. The protocol builds each donor state’s pooled placebo by averaging the state’s pseudo-effects under the Rhode Island and Kentucky procedures. The two units’ primary placebo fits take identical inputs: the same donor pool, the same primary pre- and post-treatment years and the same outcomes, and neither treated state is a donor. Each unit’s procedure refits every donor as pseudo-treated on the remaining donors with the protocol’s deterministic optimizer, so a donor’s two pseudo-effects are identical: all 42 match exactly on every outcome (<code>analysis/riky_event_study_results.json</code>). The pooled statistic, a mean of two treated effects, therefore ranks against 42 single-state placebo effects. The frozen protocol supplies no two-unit placebo reference and this paper constructs none; the pooled verdict above stands as the protocol defines it.</p>
+<p>The reference behind that p-value holds single-state effects. The protocol builds each donor state’s pooled placebo by averaging the state’s pseudo-effects under the Rhode Island and Kentucky procedures. The two units’ primary placebo fits share the same donor pool, primary pre- and post-treatment years and outcomes. Neither treated state is a donor. Each unit’s procedure refits every donor as pseudo-treated on the remaining donors with the protocol’s deterministic optimizer. As a result, each donor’s two pseudo-effects match exactly, for all 42 donors on every outcome (<code>analysis/riky_event_study_results.json</code>). The pooled statistic, a mean of two treated effects, therefore ranks against 42 single-state placebo effects. The frozen protocol supplies no two-unit placebo reference and this paper constructs none; the pooled verdict above stands as the protocol defines it.</p>
 <p>The pooled verdict stands apart from the two unit verdicts. It averages a +$2.90 <code>signal</code> with a −$0.58 <code>no_protocol_defined_signal</code>; it neither upgrades Kentucky nor averages away Rhode Island’s concentration in FY2017–19. It answers one question, whether the two 2016 launches together moved computing-apparatus error dollars against a common pool.</p>
 </section>
 <section id="decomposing-the-rhode-island-signal" class="level2" data-number="10">
