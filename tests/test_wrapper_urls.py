@@ -17,7 +17,9 @@ pages to a closed contract that a small model checks exactly:
   no "<". A raw-text element such as <title>, <iframe>, <script> or
   <style> holds only text, and a <select> holds only options, so no
   parser mode hides or reveals a tag. HTMLParser must see the same tags
-  and attributes as the grammar. Each page uses only the tags and
+  and attributes as the grammar. Every href and src has a value, and no
+  relative URL comes before <base href>, which a browser would resolve
+  against the page's own URL. Each page uses only the tags and
   attributes in TAGS and ATTRIBUTES, so it has no srcset, srcdoc,
   template, noscript, object or style attribute. An inline <style> holds
   no url(, @import, image-set( or escape, and no element other than a
@@ -235,6 +237,7 @@ OFF_APP_LINKS = frozenset(
     }
 )
 FRAGMENT = re.compile(r"#[A-Za-z0-9_-]+")
+_ABSOLUTE = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*:")
 _PLAIN = r"[A-Za-z0-9_~-][A-Za-z0-9._~-]*"
 _KEY = r"(?:\?v=[A-Za-z0-9-]+)?"
 WRAPPER_PATH = re.compile(rf"{re.escape(BASE)}(?:/{_PLAIN})*{_KEY}")
@@ -310,6 +313,7 @@ class _Page(HTMLParser):
         self.iframes: list[dict[str, str | None]] = []
         self.anchors: list[str] = []
         self.problems: list[str] = []
+        self._before_base: list[str] = []
         self._open: str | None = None
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
@@ -334,6 +338,12 @@ class _Page(HTMLParser):
         if tag == "base":
             if self.base is None and "href" in found:
                 self.base = found["href"] or ""
+                if self._before_base:
+                    # A browser resolves each of these when it meets it,
+                    # before the base applies.
+                    self.problems.append(
+                        f"<base href> follows relative URLs {self._before_base}"
+                    )
             return
         if tag == "iframe":
             self.iframes.append(found)
@@ -341,7 +351,10 @@ class _Page(HTMLParser):
             self.anchors.append(found["href"] or "")
         for name in ("href", "src"):
             if name in found:
-                self.urls.append((tag, name, found.get("rel") or "", found[name] or ""))
+                url = found[name] or ""
+                self.urls.append((tag, name, found.get("rel") or "", url))
+                if self.base is None and not _ABSOLUTE.match(url):
+                    self._before_base.append(url)
 
     def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag not in VOID_TAGS:
@@ -795,6 +808,8 @@ def test_router_matches_live_routing(host: str, path: str, served: str | None) -
         ('<a class="x" href>paper</a>', "<a href> has no value"),
         ('<script type="module" src></script>', "<script src> has no value"),
         ("<base href>", "<base href> has no value"),
+        # A relative URL above <base> resolves against the page's own URL.
+        ('<link rel="stylesheet" href="tokens.css"><base href="/x/">', "follows"),
     ],
 )
 def test_markup_outside_the_contract_fails(snippet: str, problem: str) -> None:
