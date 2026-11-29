@@ -2,6 +2,7 @@
 
 import json
 import re
+from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -9,13 +10,51 @@ WRAPPER = ROOT / "app" / "public" / "paper-migrations" / "index.html"
 WEB = ROOT / "app" / "public" / "paper-migrations" / "web"
 VERCEL = ROOT / "app" / "public" / "vercel.json"
 QMD = ROOT / "paper-causal" / "index.qmd"
+REVISION = 3
+# Base-path-absolute, so the URL works from /paper-migrations with no
+# trailing slash (tests/test_wrapper_urls.py checks every URL on the page).
+MANUSCRIPT = "/us/snap-payment-error-simulator/paper-migrations/web/index.html"
+
+
+class _Links(HTMLParser):
+    """The wrapper's iframes and anchor hrefs, as a browser reads them.
+
+    A browser keeps the first of two same-named attributes, so this does
+    too, and it records each repeat.
+    """
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.iframes: list[dict[str, str | None]] = []
+        self.hrefs: list[str] = []
+        self.repeats: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        found: dict[str, str | None] = {}
+        for name, value in attrs:
+            if name in found:
+                self.repeats.append(f"<{tag}> {name}")
+            found.setdefault(name, value)
+        if tag == "iframe":
+            self.iframes.append(found)
+        if tag == "a" and found.get("href"):
+            self.hrefs.append(found["href"])
 
 
 def test_wrapper_frames_versioned_manuscript() -> None:
     html = WRAPPER.read_text()
-    versions = set(re.findall(r"web/index\.html\?v=([A-Za-z0-9-]+)", html))
-    assert len(versions) == 1, versions
-    assert "Revision 3 · 2026-08-17" in html
+    date = re.search(r"^date: (\S+)$", QMD.read_text(), re.MULTILINE).group(1)
+    assert f"Revision {REVISION} · {date}" in html
+    expected = f"{MANUSCRIPT}?v=m{REVISION}-{date.replace('-', '')}"
+    page = _Links()
+    page.feed(html)
+    assert not page.repeats, page.repeats
+    # The one iframe loads the manuscript through src, and both
+    # standalone-manuscript links carry the same URL.
+    assert [frame.get("src") for frame in page.iframes] == [expected]
+    assert "srcdoc" not in page.iframes[0], "the iframe loads its src document"
+    links = [href for href in page.hrefs if "web/index.html" in href]
+    assert links == [expected, expected], links
     assert (WEB / "index.html").is_file() and (WEB / "index.pdf").is_file()
     assert "three SNAP eligibility-system migrations" in html
 
