@@ -209,6 +209,7 @@ const atLoad = {
   adoptNational: $("adopt-national").textContent,
   adoption: $("adoption-body").textContent,
   mechanism: $("mechanism").textContent,
+  smdHint: $("smd-hint").textContent,
   lateReleasedAt,
 };
 const fetchedBeforeToggle = [...fetched];
@@ -218,7 +219,8 @@ if (TOGGLE) {
   await until(() => T.INTERVENTIONS() && T.SCEN());
 }
 if (ANALYST) await until(() => T.INTERVENTIONS() && T.ENGINE());
-if (search.get("smd") === "1") await until(() => T.SCEN());
+if (search.get("smd") === "1" && STALL !== "model_data.json" && STALL !== "model_scenarios.json")
+  await until(() => T.SCEN());
 const SHOW_ANALYST = ANALYST || TOGGLE;
 // What the link's own state got from the app's restore, before the loop
 // below sets anything by hand.

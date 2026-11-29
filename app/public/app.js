@@ -7,7 +7,7 @@ const TIERS = [[6, 0], [8, 5], [10, 10], [Infinity, 15]];
 const TIER_LABELS = { 0: "0% share", 5: "5% share", 10: "10% share", 15: "15% share" };
 const TIER_VARS = { 0: "--tier-0", 5: "--tier-5", 10: "--tier-10", 15: "--tier-15" };
 const DRAWS = 4000;
-const ASSET_V = "20261118a"; // bump with index.html's app.js?v= on every deploy that changes any asset
+const ASSET_V = "20261129a"; // bump with index.html's app.js?v= on every deploy that changes any asset
 const SCEN_SCHEMA = "snap_qc_sim.model_scenarios.v1";
 const ENGINE_SCHEMA = "snap_qc_sim.engine_comparison.v1";
 const INTERVENTIONS_SCHEMA = "snap_qc_sim.interventions.v1";
@@ -413,7 +413,7 @@ function histogram(el, base, scen, official) {
   if (hi > DELAY_THRESHOLD) {
     const xd = x(DELAY_THRESHOLD);
     s += `<line x1="${xd}" x2="${xd}" y1="${T}" y2="${H - B}" stroke="${ink}" stroke-width="1" stroke-dasharray="2 3" opacity="0.7"/>`;
-    const dl = narrow ? "delay" : "delay ≥13.34% → $0 in FY28";
+    const dl = narrow ? "delay" : "delay line → $0 in FY28";
     s += `<text ${edgeLabel(xd, dl, 10, W)} y="${T + 26}" font-size="10" fill="${ink}" opacity="0.85">${dl}</text>`;
   }
   const step = tickStep(hi - lo, W - L - R);
@@ -565,7 +565,7 @@ function renderNatTakeaway() {
     `At FY 2025 official rates and FY 2024 sample sizes, ${flip} of ${rows.length} jurisdictions have at least a 40% chance ` +
     `that a QC-sized FY 2026 measurement lands in a different cost-share tier than their FY 2025 rate. Expected FY 2028 ` +
     `bills, each jurisdiction electing its better year and net of delayed starts, sum to ${fmtM(totalE)} a year. ${delayed} jurisdictions ` +
-    `above the 13.33% delay threshold owe nothing for FY 2028; their first bill comes in FY 2029, keyed to the FY 2026 rate, or in FY 2030 if that rate also tops 13.33%. Between FY 2024 and ` +
+    `above the 13.33% delay threshold owe nothing for FY 2028. Cost sharing starts in FY 2029, keyed to the FY 2026 rate, or in FY 2030 if that rate also tops 13.33%. A rate below 6% still gives a $0 share. Between FY 2024 and ` +
     `FY 2025, 18 jurisdictions changed tiers, and 11 of those 18 changes sit inside the two-year sampling-noise band.`;
 }
 
@@ -584,7 +584,7 @@ function renderNatTable() {
       <th scope="row">${r.name}${r.verified ? ' <span class="vmark" title="Benefit arithmetic reproduced for every replayable FY 2024 QC case; eligibility untested">✓</span>' : ""}</th>
       <td class="num">${r.official.toFixed(2)}%</td>
       <td class="num">${r.fy2025.toFixed(2)}%</td>
-      <td><span class="dot" style="background:var(${TIER_VARS[r.tier]})"></span>${TIER_LABELS[r.tier]}${r.delay25 ? ' <span class="delaytag" title="Rate × 1.5 ≥ 20%: $0 in FY 2028; first bill FY 2029, keyed to the FY 2026 rate, or FY 2030 if that rate also tops 13.33%">delayed</span>' : ""}</td>
+      <td><span class="dot" style="background:var(${TIER_VARS[r.tier]})"></span>${TIER_LABELS[r.tier]}${r.delay25 ? ' <span class="delaytag" title="Rate × 1.5 ≥ 20%: $0 in FY 2028; cost sharing starts in FY 2029 or, if the FY 2026 rate also meets the test, in FY 2030">delayed</span>' : ""}</td>
       <td class="num">${fmtChanceShort(r.pmis).replace("<", "&lt;").replace(">", "&gt;")}</td>
       <td class="num">${fmtM(r.bill)}${r.delay25 ? ' <span class="muted">FY29</span>' : ""}</td>
       <td class="num">${fmtM(r.billSd)}${r.delay25 ? ' <span class="muted">FY29</span>' : ""}</td>
@@ -859,8 +859,9 @@ function syncScenarioControl() {
   if (!SCEN) {
     box.disabled = false;
     label.textContent = "Flip the standard medical deduction";
-    hint.textContent =
-      "Re-predicts every case from the fitted error model with the state's SMD documentation feature reversed. The model loads with the analyst tools.";
+    hint.textContent = box.checked || SMD_FROM_URL
+      ? "Loading model distributions… Scenario results show the observed-data calculation until the model is ready."
+      : "Re-predicts every case from the fitted error model with the state's SMD documentation feature reversed. The model loads with the analyst tools.";
     return;
   }
   const info = scenarioInfo(code);
@@ -1554,13 +1555,13 @@ function renderAnswer(code, st, draws) {
     $("answer-lead"),
     el.delay25
       ? `${its} FY 2025 payment error rate is <strong>${pct2(fy25)}</strong>, in the <strong>${tier}% cost-share ` +
-        `tier</strong> and above 13.33%, the delay line, so it owes <strong>nothing for FY 2028</strong>. Its first bill comes in ` +
-        `FY 2029, set by its FY 2026 rate, unless that rate also tops 13.33%; then the first bill moves to FY 2030, ` +
+        `tier</strong> and above 13.33%, the delay line, so it owes <strong>nothing for FY 2028</strong>. Cost sharing starts in ` +
+        `FY 2029, set by its FY 2026 rate, unless that rate also tops 13.33%; then cost sharing starts in FY 2030, ` +
         `set by its FY 2027 rate. A fresh FY 2026 sample reaches the delay line ` +
         `<strong>${fmtChance(el.pDelay26)} of the time</strong>.`
       : tier === 0
-        ? `${its} FY 2025 payment error rate is <strong>${pct2(fy25)}</strong>, below 6%, so at that rate it pays ` +
-          `<strong>no share</strong> of its SNAP benefit costs.`
+        ? `${its} FY 2025 payment error rate is <strong>${pct2(fy25)}</strong>, below 6%. It can use that rate and ` +
+          `owes <strong>nothing for FY 2028</strong>.`
         : `${its} FY 2025 payment error rate is <strong>${pct2(fy25)}</strong>, in the <strong>${tier}% cost-share ` +
           `tier</strong>. At that tier it would pay ${fmtWords(el.lockTierCost)} a year, ${tier}% of the ${base}. ` +
           `Counting its option to use its FY 2026 rate instead` +
@@ -1574,26 +1575,28 @@ function renderAnswer(code, st, draws) {
 
   const points = [];
   const sample = `a fresh sample the size of ${its} FY 2024 public QC file (${cases} cases)`;
-  // Coverage figures: analysis/persistence_backtest_results.json (static,
-  // static_fair, widened and rao_yu), locked by tests/test_front_page.py.
+  // Coverage figures: analysis/persistence_backtest_results.json, locked
+  // by tests/test_front_page.py.
   const noiseOnly =
     "That counts sampling noise only, so it understates the uncertainty. In a backtest on reconstructed FY 2016–2024 " +
     "state rates (FY 2021 excluded), 90% ranges around the prior year's rate built from one year's sampling noise " +
-    "caught the next year's rate 48% of the time. Counting both years' sampling noise raised that to 64%; adding a " +
+    "caught the next year's rate 48% of the time. Using 1.1 points, about the average of USDA's published sampling " +
+    "standard errors, raised that to 78%. With the backtest's original sampling estimates, counting both years' " +
+    "sampling noise raised coverage to 64%; adding a " +
     "modeled year-to-year movement term to one year's noise, to 81%; and a model that also uses each state's own " +
     "history, to 85%. The drift option in the analyst tools adds a separate estimate of that movement: a 1.07-point " +
     "standard deviation, the robust estimate from the FY 2024→2025 change alone (the classical estimate is 1.62 " +
     "points). The backtest did not test it.";
   if (el.delay25) {
     // Every delayed state's FY 2025 tier is 15%, so a different tier is
-    // below 10%, under the delay line: such a rate sets an FY 2029 bill at
-    // that tier instead of delaying the first bill again ($0 for FY 2029).
+    // below 10%, under the delay line. Cost sharing would start in FY 2029
+    // at that tier, which can be 0%.
     points.push([
       "How sure",
       `FY 2025 is published, so the FY 2028 delay is settled. For FY 2026 this page simulates the rate: ${sample} lands ` +
         `in a different tier <strong>${fmtChance(1 - sm.pt[tier])} of the time</strong>. Every other tier is below ` +
-        `10%, under the delay line, so such a rate would not delay the first bill again; it would set an FY 2029 bill ` +
-        `at that lower tier. 90% of simulated samples fall between ${pct2(q05)} and ${pct2(q95)}. ${noiseOnly}`,
+        `10%, under the delay line, so cost sharing would start in FY 2029 at that lower tier, including a $0 share ` +
+        `below 6%. 90% of simulated samples fall between ${pct2(q05)} and ${pct2(q95)}. ${noiseOnly}`,
     ]);
   } else {
     const nearest = [6, 8, 10].reduce((b, v) => (Math.abs(v - fy25) < Math.abs(b - fy25) ? v : b));
@@ -1648,8 +1651,8 @@ function renderAnswer(code, st, draws) {
   if (el.delay25) {
     points.push([
       "FY 2026 rate",
-      `${closed} If that rate is at or below 13.33%, it sets ${its} first bill, for FY 2029. Counting the chance it ` +
-        `does not, which leaves FY 2029 at $0, the expected FY 2029 bill is <strong>${fmtWords(el.bill29)} a year</strong>.`,
+      `${closed} If that rate is at or below 13.33%, it sets ${its} FY 2029 share. Counting the chance of a further ` +
+        `delay, which leaves FY 2029 at $0, the expected FY 2029 bill is <strong>${fmtWords(el.bill29)} a year</strong>.`,
     ]);
   } else if (tier === 0) {
     points.push([
@@ -1940,7 +1943,7 @@ async function main() {
     $("lever-engine-cut").disabled = $("lever-smd").checked;
     if ($("lever-smd").checked) $("lever-engine-cut").checked = false;
     if ($("lever-smd").checked && !SCEN) {
-      $("smd-hint").textContent = "Loading model distributions…";
+      queue();
       try {
         await loadModelArtifacts();
       } catch {

@@ -183,7 +183,6 @@ h2 { font-size: 1.05rem; margin: 0 0 4px; }
   margin: 22px 0 24px; padding: 20px 24px 8px;
   border: 1px solid var(--border); border-radius: 12px;
   background: var(--card);
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
 }
 .answer-pick { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .answer-pick label { font-size: 0.82rem; font-weight: 600; color: var(--muted-foreground); }

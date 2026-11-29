@@ -146,26 +146,29 @@ def test_fy2027_parameters_are_the_published_values() -> None:
 
 
 def test_sampling_only_caveat_matches_the_backtest() -> None:
-    summary = json.loads(
+    result = json.loads(
         (ROOT / "analysis" / "persistence_backtest_results.json").read_bytes()
-    )["summary"]
+    )
     cov = {
-        k: round(100 * summary[k]["coverage_90"])
+        k: round(100 * result["summary"][k]["coverage_90"])
         for k in ("static", "static_fair", "widened", "rao_yu")
     }
     assert cov == {"static": 48, "static_fair": 64, "widened": 81, "rao_yu": 85}
+    sensitivity = result["sensitivity_official_se_scale"]["static_official_1p1"]
+    official_cov = round(100 * sensitivity["coverage_90"])
+    assert official_cov == 78
     # The backtest's target years: FY 2016-2020 and FY 2022-2024.
-    years = json.loads(
-        (ROOT / "analysis" / "persistence_backtest_results.json").read_bytes()
-    )["target_years"]
+    years = result["target_years"]
     assert [int(y) for y in years] == [2016, 2017, 2018, 2019, 2020, 2022, 2023, 2024]
     # Join the JS string concatenations so the sentence reads as one line.
     js = re.sub(r'"\s*\+\s*"', "", _app_text())
     assert (
         "In a backtest on reconstructed FY 2016–2024 state rates (FY 2021 excluded), "
         "90% ranges around the prior year's rate built from one year's sampling noise "
-        f"caught the next year's rate {cov['static']}% of the time. Counting both "
-        f"years' sampling noise raised that to {cov['static_fair']}%; adding a modeled "
+        f"caught the next year's rate {cov['static']}% of the time. Using 1.1 points, "
+        "about the average of USDA's published sampling standard errors, raised that to "
+        f"{official_cov}%. With the backtest's original sampling estimates, counting both years' "
+        f"sampling noise raised coverage to {cov['static_fair']}%; adding a modeled "
         f"year-to-year movement term to one year's noise, to {cov['widened']}%; and a "
         "model that also uses each state's own history, to "
         f"{cov['rao_yu']}%."

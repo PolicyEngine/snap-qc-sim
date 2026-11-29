@@ -172,6 +172,7 @@ def test_answer_bill_matches_the_table_row() -> None:
             _agree(expect["bill29"], cells[5].removesuffix(" FY29"), row["bill"])
         elif s["tier"] == 0:
             assert row["bill"] == 0 and cells[5] == "$0M", code
+            assert "owes nothing for FY 2028" in s["lead"], code
             assert (
                 "owes nothing for FY 2028, since it can use its FY 2025 rate"
                 in s["points"]
@@ -374,7 +375,7 @@ def test_sustained_grid_prices_delayed_states_from_fy_2029() -> None:
             assert "three-year cost" not in sus, code
             # A different FY 2026 tier is below the delay line, so it sets an
             # FY 2029 bill instead of delaying again; it is not "smaller".
-            assert "would not delay the first bill again" in s["points"], code
+            assert "including a $0 share below 6%" in s["points"], code
             assert "smaller FY 2029 bill" not in s["points"], code
             # The grid note gives no direction it cannot support.
             assert "overstate" not in sus, code
@@ -503,6 +504,14 @@ def test_analyst_settings_leave_the_answer_unchanged() -> None:
             assert s["live"].startswith("One measurement with the cut"), code
     assert any(s["smdOn"] for s in levered.values())
     assert not all(s["smdOn"] for s in levered.values())
+
+
+def test_shared_smd_link_explains_the_fallback_while_the_model_loads() -> None:
+    out = _render(390, True, "?engine=1&smd=1", states="CO", stall="model_data.json")
+    assert out["urlsAtLoad"] and all("smd=1" in url for url in out["urlsAtLoad"])
+    assert not out["smdRestored"]
+    assert "Loading model distributions" in out["atLoad"]["smdHint"]
+    assert "observed-data calculation until the model is ready" in out["atLoad"]["smdHint"]
 
 
 @pytest.mark.parametrize("stall", ["engine_scenario_data.json", "fy2027_data.json"])
