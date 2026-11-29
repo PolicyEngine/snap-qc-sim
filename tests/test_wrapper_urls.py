@@ -10,12 +10,19 @@ which 404s. That is how /paper lost its embedded manuscript in November
 Rather than emulate every browser and server rule, this test holds the
 pages to a closed contract that a small model checks exactly:
 
-- Markup. Each page uses only the tags and attributes in TAGS and
-  ATTRIBUTES, so it has no srcset, srcdoc, template, noscript, object or
-  style attribute. An inline <style> holds no url(, @import, image-set(
-  or escape. No tag opens inside <title> or <iframe>, and no element
-  other than a void one is written self-closing. Anything else fails as
-  markup this test does not model.
+- Markup. Each page lexes under a strict grammar that HTML5 and Python's
+  HTMLParser tokenize alike: lowercase tags whose attribute values are
+  double-quoted and hold no "&", "<" or ">", so no character reference is
+  decoded; comments with no "--", "<" or ">"; the doctype; and text with
+  no "<". A raw-text element such as <title>, <iframe>, <script> or
+  <style> holds only text, and a <select> holds only options, so no
+  parser mode hides or reveals a tag. HTMLParser must see the same tags
+  and attributes as the grammar. Each page uses only the tags and
+  attributes in TAGS and ATTRIBUTES, so it has no srcset, srcdoc,
+  template, noscript, object or style attribute. An inline <style> holds
+  no url(, @import, image-set( or escape, and no element other than a
+  void one is written self-closing. Anything else fails as markup this
+  test does not model.
 - URL form. Each href and src is a fragment, an exact entry in
   OFF_APP_LINKS (on <a>) or OFF_APP_RESOURCES (on anything else), or a
   plain app path. The wrappers carry no <base>; their app paths are the
@@ -31,8 +38,8 @@ pages to a closed contract that a small model checks exactly:
   slashes and serves a deployed static file: case-sensitive, with or
   without one trailing slash, or a directory's index.html. Otherwise it
   runs vercel.json's rewrites in order as check routes. Files that
-  Vercel's CLI ignores or its static builder drops, such as vercel.json,
-  are not deployed.
+  Vercel's CLI ignores (in any letter case) or its static builder drops
+  (by exact name), such as vercel.json, are not deployed.
 - Targets. Each wrapper's URLs, in document order, serve the files in
   EXPECTED, so no URL can move to another real file unnoticed.
 
@@ -170,6 +177,33 @@ VOID_TAGS = frozenset(["base", "img", "input", "link", "meta"])
 TEXT_TAGS = ("title", "iframe")
 STYLE_REQUESTS = ("url(", "@import", "image-set(", "\\")
 
+# The strict grammar in the module docstring. Elements in RAW_TEXT hold
+# text that no parser reads as markup.
+_WS = "[ \t\n\f\r]"
+_ATTRIBUTE = re.compile(rf'{_WS}+([a-z][a-z-]*)(?:="([^"&<>]*)")?')
+_TOKEN = re.compile(
+    r"(?P<doctype><!doctype html>)"
+    r"|(?P<comment><!--(?:[^<>-]|-[^<>-])*-->)"
+    rf"|(?P<start><(?P<opens>[a-z][a-z0-9]*)"
+    rf"(?P<attributes>(?:{_ATTRIBUTE.pattern})*){_WS}*/?>)"
+    r"|(?P<end></(?P<closes>[a-z][a-z0-9]*)>)"
+    r"|(?P<text>[^<]+)"
+)
+RAW_TEXT = frozenset(
+    [
+        "iframe",
+        "noembed",
+        "noframes",
+        "noscript",
+        "plaintext",
+        "script",
+        "style",
+        "textarea",
+        "title",
+        "xmp",
+    ]
+)
+
 # URLs that leave the app on purpose, matched exactly.
 OFF_APP_RESOURCES = frozenset(
     {"https://www.googletagmanager.com/gtag/js?id=G-2YHG89FY0N"}
@@ -207,9 +241,11 @@ WRAPPER_PATH = re.compile(rf"{re.escape(BASE)}(?:/{_PLAIN})*{_KEY}")
 FRONT_PATH = re.compile(rf"{_PLAIN}(?:/{_PLAIN})*/?{_KEY}")
 
 # Vercel's CLI leaves names matching CLI_IGNORED out of an upload at any
-# depth, and its static builder drops the root files in BUILDER_DROPPED
-# and anything under .git/, node_modules/ or a root name starting .env
-# (vercel/dist: the CLI's default ignore list and static-builder.ts).
+# depth, and .yarn/cache at the root, in any letter case: its ignore
+# matcher is the ignore package with its default ignorecase. Its static
+# builder drops the root files in BUILDER_DROPPED and anything under
+# .git/, node_modules/ or a root name starting .env, comparing exact names
+# (vercel/dist: getVercelIgnore and static-builder.ts).
 CLI_IGNORED = [
     ".hg",
     ".git",
@@ -269,6 +305,7 @@ class _Page(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
         self.base: str | None = None
+        self.tags: list[tuple[str, list[tuple[str, str | None]]]] = []
         self.urls: list[tuple[str, str, str, str]] = []
         self.iframes: list[dict[str, str | None]] = []
         self.anchors: list[str] = []
@@ -276,6 +313,7 @@ class _Page(HTMLParser):
         self._open: str | None = None
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self.tags.append((tag, list(attrs)))
         if self._open in TEXT_TAGS:
             self.problems.append(f"<{tag}> opens inside <{self._open}>")
         if tag not in TAGS:
@@ -317,10 +355,48 @@ class _Page(HTMLParser):
                     self.problems.append(f"<style> holds {token!r}")
 
 
+def _lex(text: str) -> tuple[list[tuple[str, list[tuple[str, str | None]]]], list[str]]:
+    """The start tags the strict grammar finds in a page, and its problems."""
+    tags: list[tuple[str, list[tuple[str, str | None]]]] = []
+    problems: list[str] = []
+    inside: str | None = None
+    position = 0
+    while position < len(text):
+        token = _TOKEN.match(text, position)
+        if token is None:
+            snippet = text[position : position + 40]
+            problems.append(f"{snippet!r} is outside the strict grammar")
+            break
+        position = token.end()
+        opens, closes = token.group("opens"), token.group("closes")
+        if inside in RAW_TEXT:
+            if closes == inside:
+                inside = None
+            elif token.group("text") is None:
+                problems.append(f"<{inside}> holds markup; its content is raw text")
+        elif inside == "select":
+            if closes == "select":
+                inside = None
+            elif not (token.group("text") or "option" in (opens, closes)):
+                problems.append("<select> holds markup other than <option>")
+        if opens:
+            attributes = _ATTRIBUTE.finditer(token.group("attributes"))
+            tags.append((opens, [(a.group(1), a.group(2)) for a in attributes]))
+            if inside is None and (opens in RAW_TEXT or opens == "select"):
+                inside = opens
+    if inside is not None and not problems:
+        problems.append(f"<{inside}> is never closed")
+    return tags, problems
+
+
 def _parse_text(text: str) -> _Page:
     parsed = _Page()
     parsed.feed(text)
     parsed.close()
+    tags, problems = _lex(text)
+    parsed.problems.extend(problems)
+    if not problems and tags != parsed.tags:
+        parsed.problems.append("HTMLParser and the strict grammar see different tags")
     return parsed
 
 
@@ -376,14 +452,17 @@ def _children(directory: Path) -> set[str]:
     )
 
 
-def _deployed(node: Path) -> bool:
-    relative = node.relative_to(PUBLIC).as_posix()
-    parts = relative.split("/")
-    if any(fnmatch.fnmatchcase(part, p) for part in parts for p in CLI_IGNORED):
+def _deployed(relative: str) -> bool:
+    """Whether Vercel deploys the file at this path relative to app/public."""
+    folded = relative.lower()
+    ignored = [p.lower() for p in CLI_IGNORED]
+    if any(fnmatch.fnmatchcase(part, p) for part in folded.split("/") for p in ignored):
+        return False
+    if folded.startswith(".yarn/cache/"):
         return False
     if relative in BUILDER_DROPPED or relative.startswith(".env"):
         return False
-    return not relative.startswith((".git/", "node_modules/", ".yarn/cache/"))
+    return not relative.startswith((".git/", "node_modules/"))
 
 
 def _file_at(path: str) -> Path | None:
@@ -402,7 +481,9 @@ def _file_at(path: str) -> Path | None:
         node = node / part
     if node.is_dir() and "index.html" in _children(node):
         node = node / "index.html"
-    return node if node.is_file() and _deployed(node) else None
+    if not node.is_file():
+        return None
+    return node if _deployed(node.relative_to(PUBLIC).as_posix()) else None
 
 
 def _served_file(host: str, path: str) -> Path | None:
@@ -444,15 +525,20 @@ def _resolve(page: _Page, host: str, page_path: str, url: str) -> tuple[str, str
 
 def _target(
     page: str, parsed: _Page, host: str, page_path: str, tag: str, url: str
-) -> str:
-    """The file an app URL serves (relative to app/public), or the URL itself."""
-    if _kind(page, tag, url) != "app":
+) -> Path | str | None:
+    """What a URL loads, as a Path for a file and a str for anything else.
+
+    A fragment or listed off-app URL is its own target. An app URL's
+    target is the deployed file it serves. An app URL that serves nothing,
+    and any unmodelled URL, has no target.
+    """
+    kind = _kind(page, tag, url)
+    if kind in ("fragment", "off-app"):
         return url
+    if kind != "app":
+        return None
     scheme, netloc, path = _resolve(parsed, host, page_path, url)
-    served = _served_file(netloc, path)
-    if scheme != "https" or served is None:
-        return f"404: {scheme}://{netloc}{path}"
-    return served.relative_to(PUBLIC).as_posix()
+    return _served_file(netloc, path) if scheme == "https" else None
 
 
 # Each wrapper's href and src attributes in document order, as (tag,
@@ -460,12 +546,12 @@ def _target(
 # a new cache key changes nothing here; any other URL is its own target.
 _SHELL_HEAD = [
     ("script", "src", "", "https://www.googletagmanager.com/gtag/js?id=G-2YHG89FY0N"),
-    ("link", "href", "icon", "pe-logo-teal.svg"),
-    ("link", "href", "stylesheet", "tokens.css"),
-    ("link", "href", "stylesheet", "app.css"),
+    ("link", "href", "icon", PUBLIC / "pe-logo-teal.svg"),
+    ("link", "href", "stylesheet", PUBLIC / "tokens.css"),
+    ("link", "href", "stylesheet", PUBLIC / "app.css"),
     ("a", "href", "", "https://policyengine.org/us"),
-    ("img", "src", "", "pe-logo-teal.svg"),
-    ("img", "src", "", "pe-logo-white.svg"),
+    ("img", "src", "", PUBLIC / "pe-logo-teal.svg"),
+    ("img", "src", "", PUBLIC / "pe-logo-white.svg"),
     ("a", "href", "", "https://policyengine.org/us/research"),
     ("a", "href", "", "https://policyengine.org/us/model/rules"),
     ("a", "href", "", "https://policyengine.org/us/api"),
@@ -483,13 +569,13 @@ _SHELL_FOOT = [
 
 
 def _wrapper_body(
-    wrapper: str, companion: str | None
-) -> list[tuple[str, str, str, str]]:
-    manuscript = f"{wrapper}/web/index.html"
+    wrapper: str, companion: Path | None
+) -> list[tuple[str, str, str, Path | str]]:
+    manuscript = PUBLIC / wrapper / "web" / "index.html"
     return [
         ("a", "href", "", manuscript),
-        ("a", "href", "", f"{wrapper}/web/index.pdf"),
-        ("a", "href", "", "index.html"),
+        ("a", "href", "", PUBLIC / wrapper / "web" / "index.pdf"),
+        ("a", "href", "", PUBLIC / "index.html"),
         *([("a", "href", "", companion)] if companion else []),
         ("a", "href", "", "https://github.com/PolicyEngine/snap-qc-sim"),
         ("iframe", "src", "", manuscript),
@@ -502,7 +588,7 @@ EXPECTED = {
     "paper": [*_SHELL_HEAD, *_wrapper_body("paper", None), *_SHELL_FOOT],
     "paper-migrations": [
         *_SHELL_HEAD,
-        *_wrapper_body("paper-migrations", "paper/index.html"),
+        *_wrapper_body("paper-migrations", PUBLIC / "paper" / "index.html"),
         *_SHELL_FOOT,
     ],
 }
@@ -547,11 +633,9 @@ def test_every_app_url_resolves_to_a_deployed_file(
     ]
     assert app, "no app URLs found"
     broken = [
-        f"<{tag} {url!r}> -> {target}"
+        f"<{tag} {url!r}> -> {_resolve(parsed, host, page_path, url)}"
         for tag, url in app
-        if (target := _target(page, parsed, host, page_path, tag, url)).startswith(
-            "404"
-        )
+        if _target(page, parsed, host, page_path, tag, url) is None
     ]
     assert not broken, "\n".join(broken)
 
@@ -600,9 +684,47 @@ def test_wrapper_pdf_link_serves_its_own_pdf(wrapper: str) -> None:
 
 def test_deployment_reads_no_ignore_file() -> None:
     # The exclusion model above is Vercel's defaults; an ignore file would
-    # change the deployed set.
-    assert not (PUBLIC / ".vercelignore").exists()
-    assert not (PUBLIC / ".nowignore").exists()
+    # change the deployed set. Names are compared in any letter case, since
+    # a case-insensitive disk would let the CLI read .VercelIgnore.
+    names = {name.lower() for name in _children(PUBLIC)}
+    assert not names & {".vercelignore", ".nowignore"}
+
+
+@pytest.mark.parametrize(
+    ("relative", "deployed"),
+    [
+        ("tokens.css", True),
+        # The CLI's ignore matcher ignores letter case.
+        ("NPM-debug.log", False),
+        ("paper/.ds_store", False),
+        ("Node_Modules/x.js", False),
+        (".YARN/Cache/x.css", False),
+        # The static builder compares exact names.
+        ("vercel.json", False),
+        ("README.md", False),
+        ("Vercel.json", True),
+        ("readme.md", True),
+    ],
+)
+def test_deployment_exclusions_follow_vercel_letter_case(
+    relative: str, deployed: bool
+) -> None:
+    assert _deployed(relative) is deployed
+
+
+def test_a_lookup_failure_is_not_a_filename(monkeypatch: pytest.MonkeyPatch) -> None:
+    # A served file whose name starts with "404" is a file, and an
+    # unmodelled URL never stands in for the file it names.
+    front = _parse("index.html")
+    guide = PUBLIC / "404-guide.css"
+    monkeypatch.setitem(globals(), "_served_file", lambda host, path: guide)
+    assert _target("index.html", front, SITE, BASE, "link", "404-guide.css") == guide
+    monkeypatch.undo()
+    wrapper = _parse("paper/index.html")
+    relative = _target(
+        "paper/index.html", wrapper, SITE, f"{BASE}/paper", "link", "tokens.css"
+    )
+    assert relative is None
 
 
 @pytest.mark.parametrize(
@@ -648,6 +770,23 @@ def test_router_matches_live_routing(host: str, path: str, served: str | None) -
         ("<style>@import url(/x);</style>", "@import"),
         ('<link rel="stylesheet" href="/x" href="/y">', "repeats href"),
         ('<meta http-equiv="refresh" content="0;url=/x">', "http-equiv"),
+        # Round 3: a character reference HTMLParser decodes differently
+        # from a browser, and markup the two parsers tokenize differently.
+        ('<link rel="stylesheet" href="/x/to&#11;kens.css">', "strict grammar"),
+        ('<base href="&#47;us/">', "strict grammar"),
+        ('<link rel=stylesheet href="/x">', "strict grammar"),
+        ("<link rel='stylesheet' href='/x'>", "strict grammar"),
+        ('</ <link rel="stylesheet" href="/x">', "strict grammar"),
+        ('<?x <link rel="stylesheet" href="/x"> ?>', "strict grammar"),
+        ('<![CDATA[<link rel="stylesheet" href="/x">]]>', "strict grammar"),
+        ("<!-- a -- b -->", "strict grammar"),
+        (
+            '<script><!--<script></script><iframe src="/x"></iframe>--></script>',
+            "strict grammar",
+        ),
+        ('<title><link rel="stylesheet" href="/x"></title>', "raw text"),
+        ('<select><link rel="stylesheet" href="/x"></select>', "<select> holds"),
+        ("<textarea>", "never closed"),
     ],
 )
 def test_markup_outside_the_contract_fails(snippet: str, problem: str) -> None:
