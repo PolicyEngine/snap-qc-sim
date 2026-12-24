@@ -3,15 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Google Analytics: policyengine.org's GA4 property; this app is served at policyengine.org/us/snap-payment-error-simulator through a rewrite, where the main site's GA does not reach. -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-2YHG89FY0N"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-2YHG89FY0N');
+</script>
 <title>Paper — SNAP payment error simulator | PolicyEngine</title>
 <meta name="description" content="Working paper: administrative quality control data as an oracle — verifying encoded SNAP rules and simulating payment error under cost sharing.">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Paper — SNAP payment error simulator | PolicyEngine">
 <meta property="og:description" content="QC files as a verification oracle (6,081 cases exact across seven states), a distributional error model with its failures reported, and the fiscal 2025 rates landing where the sampling-noise mechanism says they should.">
-<meta property="og:url" content="https://policyengine.org/us/snap-payment-error-simulator/paper/">
-<link rel="icon" href="../pe-logo-teal.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../tokens.css">
-<link rel="stylesheet" href="../app.css">
+<meta property="og:url" content="https://policyengine.org/us/snap-payment-error-simulator/paper">
+<link rel="icon" href="/us/snap-payment-error-simulator/pe-logo-teal.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/us/snap-payment-error-simulator/tokens.css">
+<link rel="stylesheet" href="/us/snap-payment-error-simulator/app.css">
 <style>
   .paper-head { padding: 26px 0 6px; }
   .paper-head .kicker {
@@ -52,8 +60,8 @@
 <nav class="pe-shell-header" aria-label="PolicyEngine site header">
   <div class="wrap pe-shell-row">
     <a class="pe-shell-brand" href="https://policyengine.org/us">
-      <img class="logo logo-light" src="../pe-logo-teal.svg" alt="PolicyEngine" height="22">
-      <img class="logo logo-dark" src="../pe-logo-white.svg" alt="PolicyEngine" height="22">
+      <img class="logo logo-light" src="/us/snap-payment-error-simulator/pe-logo-teal.svg" alt="PolicyEngine" height="22">
+      <img class="logo logo-dark" src="/us/snap-payment-error-simulator/pe-logo-white.svg" alt="PolicyEngine" height="22">
     </a>
     <div class="pe-shell-links">
       <a href="https://policyengine.org/us/research">Research</a>
@@ -91,15 +99,22 @@
     <span class="paper-tag">Revision 11 · 2026-10-24 · Max Ghenis, PolicyEngine</span>
   </header>
 
+  <p class="chart-card" role="note" style="max-width: 760px; margin: 16px 0 0;">
+    The farm bill signed on December 23, 2026 moves the start of states' share of
+    SNAP benefit costs from fiscal year 2028 to fiscal year 2030, which begins
+    October 1, 2029. This paper was written before that and uses the earlier
+    schedule.
+  </p>
+
   <nav class="paper-actions" aria-label="Paper actions">
-    <a class="primary" href="web/index.html?v=r11-20261024">Open standalone HTML</a>
-    <a href="web/index.pdf">Download PDF</a>
-    <a href="../">Live simulator</a>
+    <a class="primary" href="/us/snap-payment-error-simulator/paper/web/index.html?v=r11-20261024">Open standalone HTML</a>
+    <a href="/us/snap-payment-error-simulator/paper/web/index.pdf">Download PDF</a>
+    <a href="/us/snap-payment-error-simulator">Live simulator</a>
     <a href="https://github.com/PolicyEngine/snap-qc-sim">Code and artifacts</a>
   </nav>
 
   <div class="paper-frame-card">
-    <iframe src="web/index.html?v=r11-20261024"
+    <iframe src="/us/snap-payment-error-simulator/paper/web/index.html?v=r11-20261024"
             title="SNAP payment error working paper (embedded manuscript)"
             loading="lazy"
             sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
@@ -108,7 +123,7 @@
 
   <p class="paper-foot">
     <a href="#paper-top">↑ Back to top</a> ·
-    <a href="web/index.html?v=r11-20261024">Open manuscript in a new page</a>
+    <a href="/us/snap-payment-error-simulator/paper/web/index.html?v=r11-20261024">Open manuscript in a new page</a>
   </p>
 </main>
 
