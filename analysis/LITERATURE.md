@@ -72,6 +72,11 @@ their published two-decimal precision, 13.33% fails the test and
 say at what precision USDA applies it. Rows below keep each source's
 own wording.
 
+Note, December 2026: section 4102 of H.R. 11270, signed on December 23,
+2026, starts the state share in FY2030, always uses the rate from three years
+earlier, and repeals the choice of year and the delay. The rows and notes in
+this file describe the law and the bills as they stood on their dates.
+
 | Work | Verified claim | Bears on |
 |---|---|---|
 | USDA, *Supplemental Nutrition Assistance Program: Payment Error Rates, Fiscal Year 2025* (dated 2026-06-24) | National rate 10.62% (overpayments 9.28%, underpayments 1.33%); QC tolerance threshold $57 | The simulator's locked FY2025 rates. All 53 `official_fy2025` values and `national.fy2025` in `app/public/data.json` match the table to two decimals (differential check run 2026-10-24). https://www.fns.usda.gov/sites/default/files/resource-files/snap-qcfy25-per.pdf |
