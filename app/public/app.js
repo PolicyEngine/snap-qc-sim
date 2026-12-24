@@ -7,7 +7,7 @@ const TIERS = [[6, 0], [8, 5], [10, 10], [Infinity, 15]];
 const TIER_LABELS = { 0: "0% share", 5: "5% share", 10: "10% share", 15: "15% share" };
 const TIER_VARS = { 0: "--tier-0", 5: "--tier-5", 10: "--tier-10", 15: "--tier-15" };
 const DRAWS = 4000;
-const ASSET_V = "20261004a"; // bump with index.html's app.js?v= on every deploy that changes any asset
+const ASSET_V = "20261224a"; // bump with index.html's app.js?v= on every deploy that changes any asset
 const SCEN_SCHEMA = "snap_qc_sim.model_scenarios.v1";
 const ENGINE_SCHEMA = "snap_qc_sim.engine_comparison.v1";
 const INTERVENTIONS_SCHEMA = "snap_qc_sim.interventions.v1";
@@ -27,14 +27,6 @@ const ADOPT_SCHEMA = "snap_qc_sim.engine_scenario.v1";
 // the browser refuses a payload that does not hash to this pin.
 const ADOPT_DATA_SHA256 =
   "f64b9fd7408daabe0e5ffad8115ef658572b35e0bdd102deca860f4230e6c044";
-
-// 7 USC 2013(a)(2)(B)(iii): a year whose rate × 1.5 reaches 20% delays the
-// state's first billed year — FY 2025 crossing pushes the start to FY 2029,
-// FY 2026 crossing to FY 2030 — mechanically, independent of the election.
-// Above 13.33% (13.34% at published two-decimal precision) the FY 2028
-// share is therefore 0%.
-const DELAY_THRESHOLD = 20 / 1.5;
-const delayMet = (rate) => rate * 1.5 >= 20;
 
 // Inside the policyengine.org AppPage iframe the site shell provides the
 // PolicyEngine header/footer; hide the standalone wordmark and mirror URL
@@ -201,53 +193,6 @@ async function loadInterventionsArtifact() {
   INTERVENTIONS = payload;
 }
 
-// ---- FY2026 election lens ------------------------------------------------
-// The FY2028 cost share keys to the state's FY2025 or FY2026 rate, at its
-// election (7 USC 2013(a)(2)(B)(ii)). FY2025 is published and locked; the
-// draws simulate a QC-sized FY2026 measurement centered at the FY2025 level
-// (sampling noise only — a lower bound on true FY2026 uncertainty, since
-// year-over-year process movement is excluded; see analysis/FY2025_MOVEMENT).
-function electionStats(st, draws) {
-  const fy25 = st.official_fy2025;
-  const lockShare = tierOf(fy25);
-  const delay25 = delayMet(fy25);
-  // Per draw d (the simulated FY 2026 measurement):
-  //   FY 2028 bill — keyed to the elected FY 2025-or-FY 2026 rate, but $0
-  //   whenever either year crosses the delay test (the delay is mechanical
-  //   and election-independent).
-  //   FY 2029 bill — keyed to the FY 2026 rate for every state (third
-  //   preceding year), $0 when FY 2026 itself crosses (start moves to
-  //   FY 2030, keyed to the unsimulated FY 2027).
-  let win = 0, delay26 = 0;
-  let lock28 = 0, elect28 = 0, elect28sq = 0, bill29 = 0;
-  for (const d of draws) {
-    if (d < fy25) win++;
-    const crossed = delayMet(d);
-    if (crossed) delay26++;
-    const zero28 = delay25 || crossed;
-    const l = zero28 ? 0 : (lockShare / 100) * st.issuance;
-    const e = zero28 ? 0 : (tierOf(Math.min(d, fy25)) / 100) * st.issuance;
-    lock28 += l;
-    elect28 += e;
-    elect28sq += e * e;
-    bill29 += crossed ? 0 : (tierOf(d) / 100) * st.issuance;
-  }
-  const n = draws.length;
-  const elect28Mean = elect28 / n;
-  return {
-    fy25,
-    lockShare,
-    delay25,
-    lockTierCost: (lockShare / 100) * st.issuance,
-    lock28: lock28 / n,
-    elect28: elect28Mean,
-    sd28: Math.sqrt(Math.max(0, elect28sq / n - elect28Mean * elect28Mean)),
-    bill29: bill29 / n,
-    pWin: win / n,
-    pDelay26: delay26 / n,
-  };
-}
-
 function summarize(rates, issuance) {
   let mean = 0;
   const pt = { 0: 0, 5: 0, 10: 0, 15: 0 };
@@ -310,11 +255,6 @@ function histogram(el, base, scen, official) {
   s += `<path d="${path}" fill="none" stroke="${ink}" stroke-width="1.6" opacity="0.9"/>`;
   s += `<line x1="${x(official)}" x2="${x(official)}" y1="${T}" y2="${H - B}" stroke="${ink}" stroke-width="1.4" stroke-dasharray="4 3"/>`;
   s += `<text x="${x(official) + 4}" y="${H - B - 6}" font-size="10" fill="${ink}">FY25 official ${official.toFixed(2)}%</text>`;
-  if (hi > DELAY_THRESHOLD) {
-    const xd = x(DELAY_THRESHOLD);
-    s += `<line x1="${xd}" x2="${xd}" y1="${T}" y2="${H - B}" stroke="${ink}" stroke-width="1" stroke-dasharray="2 3" opacity="0.7"/>`;
-    s += `<text x="${xd + 4}" y="${T + 12}" font-size="10" fill="${ink}" opacity="0.85">delay ≥13.34% → $0 in FY28</text>`;
-  }
   for (let v = Math.ceil(lo); v <= hi; v += 2) {
     s += `<line x1="${x(v)}" x2="${x(v)}" y1="${H - B}" y2="${H - B + 4}" stroke="${border}"/>`;
     s += `<text x="${x(v)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="${ink}">${v}%</text>`;
@@ -373,7 +313,7 @@ function tierBars(el, rows, issuance) {
 
 // ---- All-states baseline table -------------------------------------------
 
-const NAT = new Map(); // code -> {code, official, tier, pmis, eShare, sd, verified}
+const NAT = new Map(); // code -> {code, official, fy2025, tier, pmis, eShare, sd, adoptStrict, adoptBroad, verified}
 let natSort = { k: "pmis", dir: -1 };
 
 function computeNational() {
@@ -386,7 +326,6 @@ function computeNational() {
       const st = DATA.states[code];
       const draws = simulate(st, {});
       const sm = summarize(draws, st.issuance);
-      const el = electionStats(st, draws);
       const tier = tierOf(st.official_fy2025);
       const adopt = adoptStats(st, code, null);
       NAT.set(code, {
@@ -394,13 +333,11 @@ function computeNational() {
         official: st.official,
         fy2025: st.official_fy2025,
         tier,
-        delay25: el.delay25,
         pmis: 1 - sm.pt[tier],
-        eShare: el.elect28,
-        bill29: el.bill29,
-        sd: el.sd28,
-        adoptStrict28: adopt ? adopt.strict.el.elect28 : null,
-        adoptBroad28: adopt ? adopt.broad.el.elect28 : null,
+        eShare: sm.eShare,
+        sd: sm.sd,
+        adoptStrict: adopt ? adopt.strict.sum.eShare : null,
+        adoptBroad: adopt ? adopt.broad.sum.eShare : null,
         verified: !!st.verified,
       });
     }
@@ -414,22 +351,20 @@ function computeNational() {
 function renderNatTakeaway() {
   const rows = [...NAT.values()];
   const flip = rows.filter((r) => r.pmis >= 0.4).length;
-  const delayed = rows.filter((r) => r.delay25).length;
   const totalE = rows.reduce((a, r) => a + r.eShare, 0);
-  const withAdopt = rows.filter((r) => r.adoptStrict28 !== null);
+  const withAdopt = rows.filter((r) => r.adoptStrict !== null);
   const adoptLine =
     withAdopt.length === rows.length
       ? ` If every jurisdiction adopted a verified rules engine, the same sum falls to ` +
-        `${fmtM(withAdopt.reduce((a, r) => a + r.adoptBroad28, 0))}–` +
-        `${fmtM(withAdopt.reduce((a, r) => a + r.adoptStrict28, 0))}/yr under the broad-to-strict ` +
+        `${fmtM(withAdopt.reduce((a, r) => a + r.adoptBroad, 0))}–` +
+        `${fmtM(withAdopt.reduce((a, r) => a + r.adoptStrict, 0))}/yr under the broad-to-strict ` +
         `accounting scenarios in the adoption panel above.`
       : "";
   $("nat-takeaway").textContent =
     `At FY 2025 official rates and FY 2024 sample sizes, ${flip} of ${rows.length} jurisdictions have at least a 40% chance ` +
-    `that a QC-sized FY 2026 measurement lands in a different cost-share tier than their locked FY 2025 rate. Summed expected FY 2028 ` +
-    `bills across all jurisdictions — each electing its better year, net of delayed starts: ${fmtM(totalE)}/yr. ${delayed} jurisdictions ` +
-    `above the 13.33% delay threshold owe $0 in FY 2028 and are first billed in FY 2029, keyed to the FY 2026 rate. Between FY 2024 and ` +
-    `FY 2025, 18 jurisdictions changed tiers while only 10 moved beyond two-year sampling noise.` +
+    `that a fresh QC-sized sample lands in a different cost-share tier than their FY 2025 rate. With FY 2025 rates standing in for ` +
+    `FY 2027's, expected FY 2030 bills add up to ${fmtM(totalE)}/yr across all jurisdictions. Between FY 2024 and FY 2025, ` +
+    `18 jurisdictions changed tiers while only 10 moved beyond two-year sampling noise.` +
     adoptLine;
 }
 
@@ -446,9 +381,9 @@ function renderNatTable() {
       <td>${r.code}${r.verified ? ' <span class="vmark" title="Benefit computation verified against every replayable FY 2024 QC case">✓</span>' : ""}</td>
       <td class="num">${r.official.toFixed(2)}%</td>
       <td class="num">${r.fy2025.toFixed(2)}%</td>
-      <td><span class="dot" style="background:var(${TIER_VARS[r.tier]})"></span>${TIER_LABELS[r.tier]}${r.delay25 ? ' <span class="delaytag" title="Rate × 1.5 ≥ 20%: $0 in FY 2028, first bill FY 2029 keyed to the FY 2026 rate">delayed</span>' : ""}</td>
+      <td><span class="dot" style="background:var(${TIER_VARS[r.tier]})"></span>${TIER_LABELS[r.tier]}</td>
       <td class="num">${(r.pmis * 100).toFixed(0)}%</td>
-      <td class="num">${r.delay25 ? `${fmtM(r.bill29)} <span class="muted">FY29</span>` : fmtM(r.eShare)}</td>
+      <td class="num">${fmtM(r.eShare)}</td>
       <td class="num">${fmtM(r.sd)}</td>
     </tr>`
     )
@@ -759,11 +694,8 @@ function fy2027BandSvg(st27) {
     s += `<rect x="${x(a)}" y="${T}" width="${x(b) - x(a)}" height="${H - T - B}" fill="var(${TIER_VARS[t]})" opacity="0.10"/>`;
     s += `<text x="${(x(a) + x(b)) / 2}" y="${T + 12}" text-anchor="middle" font-size="10" fill="${ink}">${TIER_LABELS[t]}</text>`;
   }
-  const dth = x(DELAY_THRESHOLD);
-  s += `<line x1="${dth}" x2="${dth}" y1="${T}" y2="${H - B}" stroke="${ink}" stroke-width="1" stroke-dasharray="2 3" opacity="0.7"/>`;
   const rows = [
-    ["FY 2026", st27.bands["2026"], 46],
-    ["FY 2027", st27.bands["2027"], 78],
+    ["FY 2027", st27.bands["2027"], 62],
   ];
   for (const [label, band, y] of rows) {
     const a = x(band.anchored_fixed_pct), b = x(band.anchored_proportional_pct);
@@ -791,8 +723,8 @@ function renderFy2027(code) {
   const st27 = FY27.states[code];
   const t27 = FY27.thresholds["2027"];
   const facts =
-    `<p class="sub">FY 2027 is the first measurement year still open to policy and sampling-plan choices — it sets the FY 2030 bill. ` +
-    `Sampling-plan changes go to the regional office before the review period, 60 days ahead for major changes and 30 for minor ones. ` +
+    `<p class="sub">The FY 2027 rate sets the first share states pay, in FY 2030. FY 2027 runs from October 1, 2026 to September 30, 2027. ` +
+    `States send sampling-plan changes in for approval before they use them, at least 60 days ahead for major changes and 30 days for minor ones. ` +
     `Under OBBBA §10101, FY 2027 maximum allotments index by June-to-June CPI-U — computed from the published June 2026 index, the 48-state four-person maximum is $${FY27.fy2027_max_allotment_4p_48dc.dollars.toLocaleString()} (${FY27.fy2027_max_allotment_4p_48dc.status} until FNA's official notice) — ` +
     `and the QC tolerance threshold projects to $${t27.threshold_dollars_strictly_greater_than} (${t27.status}; hardens when USDA publishes the June 2026 food-plan cost).</p>`;
   if (!st27) {
@@ -807,7 +739,7 @@ function renderFy2027(code) {
   el.innerHTML =
     facts +
     `<p class="sub">Repricing this state's FY 2024 cases under FY 2027 parameters and forward composition, re-anchored at the official FY 2025 level, puts its mechanical FY 2027 rate between <strong>${loP.toFixed(1)}%</strong> and <strong>${hiP.toFixed(1)}%</strong> — the band is the gap between the two deviation-carry accounting conventions (fixed dollars vs proportional), not a confidence interval, and neither end is a behavioral prediction.</p>` +
-    `<div class="chart" role="img" aria-label="Anchored FY 2026 and FY 2027 repriced bands across cost-share tiers">${fy2027BandSvg(st27)}</div>`;
+    `<div class="chart" role="img" aria-label="Anchored FY 2027 repriced band across cost-share tiers">${fy2027BandSvg(st27)}</div>`;
 }
 
 // ---- Axiom rules-engine comparison mode ----------------------------------
@@ -945,9 +877,8 @@ function renderEnginePanel() {
 // scenarios: per case, zero out the error dollars whose recorded QC cause codes
 // sit in a computing-apparatus class (any-presence credits the whole case),
 // re-anchor at official × (1 − class share of official error dollars), and
-// re-run the same Monte Carlo through the FY 2026 election and delay math.
-// FY 2025 stays locked history, so adoption flows only through the simulated
-// FY 2026 measurement — exactly the counterfactual's shape. The strict and
+// re-run the same Monte Carlo. Adoption changes one simulated measurement,
+// which stands in for the FY 2027 rate that sets the FY 2030 share. The strict and
 // broad classes bracket the bound; neither is a causal adoption estimate.
 
 let ADOPT = null;
@@ -1009,7 +940,7 @@ function adoptStats(st, code, drift) {
     out[key] = {
       share,
       center: anchor,
-      el: electionStats(st, draws),
+      sum: summarize(draws, st.issuance),
     };
   }
   return out;
@@ -1027,14 +958,9 @@ function adoptionBandSvg(official, strict, broad) {
     s += `<rect x="${x(a)}" y="${T}" width="${x(b) - x(a)}" height="${H - T - B}" fill="var(${TIER_VARS[t]})" opacity="0.10"/>`;
     s += `<text x="${(x(a) + x(b)) / 2}" y="${T + 12}" text-anchor="middle" font-size="10" fill="${ink}">${TIER_LABELS[t]}</text>`;
   }
-  // The delay threshold drives the panel's nonmonotonicity — draw it like
-  // the FY 2027 band chart so crossings are visible at a glance.
-  const dth = x(DELAY_THRESHOLD);
-  s += `<line x1="${dth}" x2="${dth}" y1="${T}" y2="${H - B}" stroke="${ink}" stroke-width="1" stroke-dasharray="2 3" opacity="0.7"/>`;
-  s += `<text x="${dth + 3}" y="${T + 24}" font-size="9" fill="${ink}" opacity="0.85">delay 13.33%</text>`;
   const y = 58;
   const a = x(broad), b = x(strict);
-  s += `<text x="2" y="${y + 4}" font-size="11" fill="${ink}">FY 2026</text>`;
+  s += `<text x="2" y="${y + 4}" font-size="11" fill="${ink}">FY 2027</text>`;
   s += `<line x1="${Math.min(a, b)}" x2="${Math.max(a, b)}" y1="${y}" y2="${y}" stroke="var(--primary)" stroke-width="6" stroke-linecap="round" opacity="0.85"/>`;
   s += `<circle cx="${a}" cy="${y}" r="4" fill="var(--primary)"/><circle cx="${b}" cy="${y}" r="4" fill="var(--primary)"/>`;
   s += `<text x="${Math.min(a, b) - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="${ink}">broad ${broad.toFixed(1)}%</text>`;
@@ -1049,7 +975,7 @@ function adoptionBandSvg(official, strict, broad) {
   return s + "</svg>";
 }
 
-function renderAdoption(code, st, elec, drift) {
+function renderAdoption(code, st, baseline, drift) {
   const el = $("adoption-body");
   if (ADOPT_ERROR) {
     el.innerHTML = `<p>The adoption artifact failed its integrity check and this panel is unavailable: ${ADOPT_ERROR.message}</p>`;
@@ -1072,46 +998,19 @@ function renderAdoption(code, st, elec, drift) {
     `computer-generated mass change, arithmetic computation — carries <strong>${pctShare(s.share)}</strong> of this state's ` +
     `FY 2024 official error dollars; adding policy misapplication, computer-user error, and incorrect budgeting ` +
     `(<strong>broad</strong>) carries <strong>${pctShare(b.share)}</strong>. Removing those dollars centers a simulated ` +
-    `FY 2026 measurement at <strong>${s.center.toFixed(2)}%</strong> (strict) to <strong>${b.center.toFixed(2)}%</strong> (broad), ` +
+    `FY 2027 measurement at <strong>${s.center.toFixed(2)}%</strong> (strict) to <strong>${b.center.toFixed(2)}%</strong> (broad), ` +
     `against the ${st.official_fy2025.toFixed(2)}% official FY 2025 level.` +
     (strictZero ? " This state's file codes no strict-class dollars, so the strict bound equals the baseline." : "") +
     `</p>`;
-  const band = `<div class="chart" role="img" aria-label="Simulated FY 2026 rate under rules-engine adoption, broad and strict accounting scenarios across cost-share tiers">${adoptionBandSvg(st.official_fy2025, s.center, b.center)}</div>`;
-  let dollars;
-  if (elec.delay25) {
-    dollars =
-      `<p class="sub">This state's FY 2025 rate already meets the delay clause — $0 in FY 2028 — and at baseline ` +
-      `${(100 * elec.pDelay26).toFixed(0)}% of simulated FY 2026 measurements cross the same test, deferring the first bill ` +
-      `again to FY 2030, keyed to the FY 2027 rate this simulation does not price (see the FY 2027 panel). Expected FY 2029 ` +
-      `bill at baseline: ${fmtM(elec.bill29)}/yr. Under adoption, fewer simulated FY 2026 measurements cross ` +
-      `(${(100 * s.el.pDelay26).toFixed(0)}% strict / ${(100 * b.el.pDelay26).toFixed(0)}% broad), so billing more often starts ` +
-      `in FY 2029, keyed to that lower FY 2026 rate: ${fmtM(s.el.bill29)} (strict) to ${fmtM(b.el.bill29)} (broad)/yr expected. ` +
-      `Deferral is not forgiveness — a lower measured rate starts billing sooner at a lower rate, while deferral keys the first ` +
-      `bill to a later, unsimulated year.</p>`;
-  } else {
-    const dS = elec.elect28 - s.el.elect28;
-    const dB = elec.elect28 - b.el.elect28;
-    const head =
-      `<p class="sub">Through the FY 2026 election, the expected FY 2028 bill moves from <strong>${fmtM(elec.elect28)}/yr</strong> ` +
-      `to <strong>${fmtM(b.el.elect28)}</strong> (broad) – <strong>${fmtM(s.el.elect28)}</strong> (strict)/yr`;
-    // The election keys FY 2028 to min(draw, FY 2025), so a lower measured
-    // rate can only reduce the billed tier; the one channel that can raise
-    // the expected bill is the delay clause — fewer draws crossing 13.33%
-    // means fewer deferrals to later, unsimulated years.
-    const tail =
-      dS >= 0 && dB >= 0
-        ? ` — an expected saving of ${fmtM(Math.min(dS, dB))} to ${fmtM(Math.max(dS, dB))}/yr.</p>`
-        : `. A scenario above the baseline is the delay clause, not a higher tier: at baseline ` +
-          `${(100 * elec.pDelay26).toFixed(0)}% of simulated FY 2026 measurements cross the 13.33% delay test and defer ` +
-          `the bill to later, unsimulated years; adoption removes most of that deferral chance ` +
-          `(${(100 * s.el.pDelay26).toFixed(0)}% strict / ${(100 * b.el.pDelay26).toFixed(0)}% broad still cross), so the ` +
-          `near-term expected bill can rise even as the measured rate falls. Deferral is not forgiveness.</p>`;
-    dollars =
-      head + tail +
-      `<p class="sub">The chance the FY 2026 measurement beats the locked FY 2025 rate ` +
-      `moves from ${(100 * elec.pWin).toFixed(0)}% to ${(100 * s.el.pWin).toFixed(0)}–${(100 * b.el.pWin).toFixed(0)}%; ` +
-      `the FY 2029 bill (keyed to FY 2026) moves from ${fmtM(elec.bill29)}/yr to ${fmtM(b.el.bill29)} (broad) – ${fmtM(s.el.bill29)} (strict)/yr.</p>`;
-  }
+  const band = `<div class="chart" role="img" aria-label="Simulated FY 2027 rate under rules-engine adoption, broad and strict accounting scenarios across cost-share tiers">${adoptionBandSvg(st.official_fy2025, s.center, b.center)}</div>`;
+  // Neither scenario costs more than its baseline in any jurisdiction, with
+  // the drift band off or on (tests/test_cost_share_schedule.py checks all 53).
+  const dS = baseline.eShare - s.sum.eShare;
+  const dB = baseline.eShare - b.sum.eShare;
+  const dollars =
+    `<p class="sub">The expected FY 2030 bill moves from <strong>${fmtM(baseline.eShare)}/yr</strong> ` +
+    `to <strong>${fmtM(b.sum.eShare)}</strong> (broad) – <strong>${fmtM(s.sum.eShare)}</strong> (strict)/yr ` +
+    `— an expected saving of ${fmtM(Math.min(dS, dB))} to ${fmtM(Math.max(dS, dB))}/yr.</p>`;
   const verifiedNote = st.verified
     ? `The Axiom engine already reproduces this state's recorded FY 2024 benefit chain case-exactly (verification view above) — adoption means running determinations through the engine, not only verifying them.`
     : `This state's encoded rules are not yet independently verified; the scenario above uses its own file's cause coding, and verification is the first step toward claiming it.`;
@@ -1129,7 +1028,7 @@ function renderAdoption(code, st, elec, drift) {
   const hint =
     `<p class="hint">Accounting scenarios under the file's own cause coding, not causal adoption estimates or bounds on intermediate conventions: causes are ` +
     `reviewer judgments, the broad class includes policy misapplication an engine removes only where it drives the ` +
-    `determination end-to-end, adoption could shift the error mix, and the FY 2024 cause mix is assumed for FY 2026. ` +
+    `determination end-to-end, adoption could shift the error mix, and the FY 2024 cause mix is assumed for FY 2027. ` +
     `The anchor shifts by the file-rate reduction from the removed dollars; the official rate's re-review-and-ineligible ` +
     `layer is held fixed, matching the simulator's treatment of it everywhere. ` +
     wedgeLine +
@@ -1158,7 +1057,6 @@ function renderInterventions(code, st, result) {
   const effectiveness = +$("intervention-effectiveness").value;
   $("intervention-effectiveness-val").textContent = effectiveness + "%";
   const summary = summarize(result.rates, st.issuance);
-  const election = electionStats(st, result.rates);
   const engineOn = $("lever-engine-cut").checked && !$("lever-engine-cut").disabled;
   const engineNote = engineOn
     ? ` The cause-coded cut contributes ${fmtPP(pointRate(st, engineCutErr(st)) - pointRate(st, st.err))}pp of the delta.`
@@ -1166,8 +1064,8 @@ function renderInterventions(code, st, result) {
   $("interventions-live").innerHTML =
     `<p><strong>Live single measurement:</strong> ${fmtPP(result.delta)}pp file-rate delta; ` +
     `mean ${summary.mean.toFixed(2)}%; expected statutory share ` +
-    `${(100 * summary.eShare / st.issuance).toFixed(2)}%; delay-aware FY 2028 bill ` +
-    `${fmtM(election.elect28)}/yr.${engineNote}</p>`;
+    `${(100 * summary.eShare / st.issuance).toFixed(2)}%; expected FY 2030 bill ` +
+    `${fmtM(summary.eShare)}/yr.${engineNote}</p>`;
   const rows = interventionGridRows(code);
   if (!rows.length) {
     $("interventions-sustained-body").textContent = "Precomputed grid unavailable.";
@@ -1178,8 +1076,9 @@ function renderInterventions(code, st, result) {
     : "";
   const label = rows.length === 2 ? "grid: 25% / 50%" : `grid: ${rows[0][0]}%`;
   $("interventions-sustained-body").innerHTML = engineCaveat + `<p class="hint">${label}</p>` + rows.map(([grid, value]) => {
+    // The grid is keyed by measurement year; each rate sets the share three years later.
     const years = Object.entries(value.sustained_fy2028_30)
-      .map(([year, item]) => `${year}: ${item.expected_share_pct}%`).join(" · ");
+      .map(([year, item]) => `${+year + 3}: ${item.expected_share_pct}%`).join(" · ");
     return `<p><strong>${grid}%:</strong> ${years} · three-year cost ` +
       `${fmtM(value.sustained_expected_cost_share_dollars_3yr)}</p>`;
   }).join("");
@@ -1219,14 +1118,11 @@ function render() {
       : base;
   }
   // One common drift stream across engines: scenario-vs-baseline deltas
-  // stay clean, while election and delay odds widen with process movement.
+  // stay clean, while tier odds widen with process movement.
   const scenIsBase = scen === base;
   base = addDrift(base, drift);
   scen = scenIsBase ? base : addDrift(scen, drift);
   const observed = scenarioOn ? addDrift(simulate(st, {}), drift) : base;
-  const elec = electionStats(st, observed);
-  const elecB = electionStats(st, base);
-  const elecS = electionStats(st, scen);
   $("mechanism").textContent = mechanismLine(scenarioOn, driftOn);
   const sb = summarize(base, issuance);
   const ss = summarize(scen, issuance);
@@ -1234,43 +1130,21 @@ function render() {
 
   $("t-official").textContent = st.official_fy2025.toFixed(2) + "%";
   $("t-official-24").textContent = "FY 2024: " + st.official.toFixed(2) + "%";
-  $("t-expected").textContent = fmtM(elecS.elect28) + "/yr";
-  if (elecS.delay25) {
-    $("t-delta").textContent = `delayed start — first bill FY 2029: ${fmtM(elecS.bill29)}/yr`;
-    $("t-delta").className = "d";
-  } else {
-    const d = elecB.elect28 - elecS.elect28;
-    $("t-delta").textContent = (d >= 0 ? "−" : "+") + fmtM(Math.abs(d)).slice(1) + " vs baseline";
-    $("t-delta").className = "d " + (d >= 0 ? "delta-good" : "delta-bad");
-  }
+  $("t-expected").textContent = fmtM(ss.eShare) + "/yr";
+  const d = sb.eShare - ss.eShare;
+  $("t-delta").textContent = (d >= 0 ? "−" : "+") + fmtM(Math.abs(d)).slice(1) + " vs baseline";
+  $("t-delta").className = "d " + (d >= 0 ? "delta-good" : "delta-bad");
   const top = Object.entries(ss.pt).sort((a, b) => b[1] - a[1])[0];
   $("t-tier").textContent = TIER_LABELS[top[0]];
   $("t-tierp").textContent = (top[1] * 100).toFixed(0) + "% of draws";
-  $("t-sd").textContent = fmtM(elecS.sd28);
-  $("t-sdd").textContent = "baseline " + fmtM(elecB.sd28);
+  $("t-sd").textContent = fmtM(ss.sd);
+  $("t-sdd").textContent = "baseline " + fmtM(sb.sd);
 
   histogram($("hist"), base, scen, st.official_fy2025);
   tierBars($("tiers"), [["Baseline", sb.pt], ["Scenario", ss.pt]], st.issuance);
 
-  const lockTier = TIER_LABELS[elec.lockShare];
-  $("elect-locked").textContent =
-    `${elec.fy25.toFixed(2)}% — ${lockTier} (${fmtM(elec.lockTierCost)}/yr if billed)` +
-    (elec.delay25 ? " · delay clause met: $0 in FY 2028, first bill FY 2029" : "");
-  $("elect-pwin").textContent = (100 * elec.pWin).toFixed(0) + "%";
-  $("elect-cost").textContent = elec.delay25
-    ? `$0 in FY 2028 (delayed start); the FY 2029 bill keys to the FY 2026 rate — ` +
-      `${fmtM(elec.bill29)}/yr expected`
-    : `${fmtM(elec.elect28)}/yr vs ${fmtM(elec.lock28)}/yr locking FY 2025 ` +
-      `(saves ${fmtM(Math.max(0, elec.lock28 - elec.elect28))}/yr in expectation)`;
-  $("elect-delay").textContent =
-    (elec.delay25
-      ? "met at FY 2025 (start moves to FY 2029); "
-      : "not met at FY 2025; ") +
-    (100 * elec.pDelay26).toFixed(0) +
-    "% chance the simulated FY 2026 rate meets it — that pushes the start to " +
-    "FY 2030 and zeroes both FY 2028 and FY 2029";
   renderFy2027(code);
-  renderAdoption(code, st, elec, drift);
+  renderAdoption(code, st, summarize(observed, issuance), drift);
   writeUrl();
   renderEnginePanel();
   document.querySelectorAll("#nat-table tbody tr").forEach((tr) =>

@@ -15,7 +15,7 @@
 <meta name="description" content="Simulate a state's SNAP payment error rate distribution, cost-share tier probabilities, and expected dollars — with a case-level model scenario for the standard medical deduction.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="SNAP payment error simulator | PolicyEngine">
-<meta property="og:description" content="Draws from each state's own USDA Quality Control sample to show the distribution of its measured payment error rate — and what audit volume and a model-based standard medical deduction scenario do to its FY 2028 cost-share bill.">
+<meta property="og:description" content="Draws from each state's own USDA Quality Control sample to show the distribution of its measured payment error rate — and what audit volume and a model-based standard medical deduction scenario do to its FY 2030 cost-share bill.">
 <meta property="og:url" content="https://policyengine.org/us/snap-payment-error-simulator/">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="SNAP payment error simulator | PolicyEngine">
@@ -43,26 +43,20 @@
 <header class="site-header">
   <div class="wrap">
     <h1>SNAP payment error simulator</h1>
-    <p class="chart-card" role="note" style="max-width: 760px; margin: 0 0 16px;">
-      The <a href="https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/pdf/BILLS-119hr11270enr.pdf#page=123" style="color: var(--primary);">farm bill signed on December 23, 2026</a> moves the start
-      of states' share of SNAP benefit costs from fiscal year 2028 to fiscal
-      year 2030, which begins October 1, 2029. This page still shows the earlier
-      schedule. We're updating it.
-    </p>
     <p class="lede">
-      Beginning fiscal year 2028, a state's SNAP payment error rate sets its
-      share of benefit costs — 0% below a 6% rate, 5% from 6–8, 10% from
-      8–10, 15% at or above 10 — keyed to the state's choice of its FY 2025
-      rate (published June 2026) or its FY 2026 rate, still being measured
-      through September 30. One more twist sits at the top: a rate whose
-      1.5× reaches 20% (above 13.33%) delays the state's first billed year —
-      FY 2025 crossing pushes the start to FY 2029, FY 2026 crossing to
-      FY 2030 — so the highest-error states owe $0 in FY 2028. This
-      simulator draws from the state's own USDA Quality Control sample to
-      show the <em>distribution</em> of a measured rate, the odds its FY 2026
-      election beats its locked FY 2025 rate, the delay odds, and what
-      targeted review of high-risk cases, audit volume, and a model-based
-      standard medical deduction scenario do to the bill.
+      From fiscal year 2030, which begins October 1, 2029, a state's SNAP
+      payment error rate sets its share of benefit costs: 0% below a 6% rate,
+      5% from 6% to under 8%, 10% from 8% to under 10%, and 15% at 10% or
+      above. Each year uses the rate from three years earlier, so the FY 2027
+      rate sets the first share. The <a href="https://www.govinfo.gov/content/pkg/BILLS-119hr11270enr/pdf/BILLS-119hr11270enr.pdf#page=123" style="color: var(--primary);">farm bill signed on December 23, 2026</a>
+      set this start date, and ended both the choice between two years' rates
+      and the delay for states with the highest rates. Final FY 2027 rates are
+      due by June 30, 2028. Until then, this simulator uses each state's
+      FY 2025 rate, the latest published, in their place. It draws from the
+      state's own USDA Quality Control sample to show the
+      <em>distribution</em> of a measured rate, the odds of each cost-share
+      tier, and what targeted review of high-risk cases, audit volume, and a
+      model-based standard medical deduction scenario do to the bill.
     </p>
   </div>
 </header>
@@ -111,8 +105,8 @@
     </div>
     <div id="interventions-live"></div>
     <div class="panel" id="interventions-sustained">
-      <strong>If the cut persists, FY 2028–30</strong>
-      <div class="hint">Sustained-intervention construction: the same rate delta applied to each horizon year of the persistence-anchored path.</div>
+      <strong>If the cut persists: shares for FY 2031–33</strong>
+      <div class="hint">Sustained-intervention construction: the same rate delta applied to the rates measured in FY 2028, FY 2029 and FY 2030, which set the shares for FY 2031, FY 2032 and FY 2033.</div>
       <div id="interventions-sustained-body"></div>
     </div>
   </section>
@@ -149,26 +143,15 @@
   </section>
 
   <section class="tiles" aria-label="Headline results">
-    <div class="tile"><div class="k" id="t-official">–</div><div class="l">Official FY 2025 payment error rate (locked election year)</div><div class="d" id="t-official-24"></div></div>
-    <div class="tile"><div class="k" id="t-expected">–</div><div class="l">Expected FY 2028 bill, scenario (elected rate, delay-aware)</div><div class="d" id="t-delta"></div></div>
+    <div class="tile"><div class="k" id="t-official">–</div><div class="l">Official FY 2025 payment error rate (latest published)</div><div class="d" id="t-official-24"></div></div>
+    <div class="tile"><div class="k" id="t-expected">–</div><div class="l">Expected FY 2030 bill, scenario (FY 2025 rate standing in for FY 2027's)</div><div class="d" id="t-delta"></div></div>
     <div class="tile"><div class="k" id="t-tier">–</div><div class="l">Most likely tier, scenario</div><div class="d" id="t-tierp"></div></div>
-    <div class="tile"><div class="k" id="t-sd">–</div><div class="l">Std. dev. of the FY 2028 bill</div><div class="d" id="t-sdd"></div></div>
+    <div class="tile"><div class="k" id="t-sd">–</div><div class="l">Std. dev. of the FY 2030 bill</div><div class="d" id="t-sdd"></div></div>
   </section>
 
   <section class="chart-card" id="fy2027">
     <h2>The FY 2027 measurement year</h2>
     <div id="fy2027-body"></div>
-  </section>
-
-  <section class="chart-card" id="election">
-    <h2>The FY 2025 vs FY 2026 election</h2>
-    <p class="sub">The FY 2028 cost share keys to the state's FY 2025 <em>or</em> FY 2026 rate, at its election (7 U.S.C. 2013(a)(2)(B)(ii)). FY 2025 is published and locked; FY 2026 is being measured through September 30, 2026. The simulated FY 2026 below is a QC-sized sample centered at the FY 2025 level — sampling noise only, a lower bound on true FY 2026 uncertainty.</p>
-    <ul class="elect">
-      <li><strong>Locked FY 2025:</strong> <span id="elect-locked">–</span></li>
-      <li><strong>P(FY 2026 measurement beats FY 2025):</strong> <span id="elect-pwin">–</span></li>
-      <li><strong>Expected cost electing the better year:</strong> <span id="elect-cost">–</span></li>
-      <li><strong>Delay clause (rate × 1.5 ≥ 20%):</strong> <span id="elect-delay">–</span></li>
-    </ul>
   </section>
 
   <section class="chart-card" id="adoption">
@@ -207,7 +190,7 @@
           <th scope="col" class="num"><button data-k="fy2025">FY 2025</button></th>
           <th scope="col"><button data-k="tier">FY 2025 tier</button></th>
           <th scope="col" class="num"><button data-k="pmis">P(different tier)</button></th>
-          <th scope="col" class="num"><button data-k="eShare" title="Expected FY 2028 bill electing the better year; delayed states show the FY 2029 bill">Expected bill / yr</button></th>
+          <th scope="col" class="num"><button data-k="eShare" title="Expected FY 2030 bill, with the FY 2025 rate standing in for FY 2027's">Expected bill / yr</button></th>
           <th scope="col" class="num"><button data-k="sd">Bill std. dev.</button></th>
         </tr></thead>
         <tbody></tbody>
@@ -222,14 +205,14 @@
       <ul>
         <li>Error process from the FY 2024 SNAP QC public-use file, official error-rate universe: adjudicated errors with recorded amounts above the official $56 threshold. Scenarios re-draw QC-style samples and recompute the weighted rate, centered on the state's official FY 2025 published rate (the FY 2024 file is the newest public case file; case composition is held at FY 2024 while the level anchors at FY 2025).</li>
         <li>The official rate exceeds the file-computable rate by a layer the file never records case-by-case — federal re-review integration and ineligible-case error. Anchoring carries that layer as a fixed offset: across jurisdictions it is a median 31% of the FY 2024 official rate (from −3% to 81%), it contributes no sampling variance to the draws, and no scenario reaches it. The state panel above reports each state's own file-covered share, and a <a href="https://github.com/PolicyEngine/snap-qc-sim/blob/main/analysis/component_targets.json">committed registry</a> decomposes the wedge by the published overpayment and underpayment components — nationally 95% of it sits on the overpayment side, consistent with the excluded ineligible-case error (overpayment by construction) dominating the layer.</li>
-        <li>The simulated distribution carries sampling noise only, and the FY 2024 to FY 2025 transition shows that is a lower bound: 18 of 53 jurisdictions changed cost-share tiers between the two published years while only 10 moved beyond the two-year sampling-noise 95% band (median absolute z 1.38 against the simulated SD; full table in the <a href="https://github.com/PolicyEngine/snap-qc-sim/blob/main/analysis/FY2025_MOVEMENT.md">repository</a>). Election probabilities here are therefore conservative about year-over-year process movement.</li>
+        <li>The simulated distribution carries sampling noise only, and the FY 2024 to FY 2025 transition shows that is a lower bound: 18 of 53 jurisdictions changed cost-share tiers between the two published years while only 10 moved beyond the two-year sampling-noise 95% band (median absolute z 1.38 against the simulated SD; full table in the <a href="https://github.com/PolicyEngine/snap-qc-sim/blob/main/analysis/FY2025_MOVEMENT.md">repository</a>). The tier probabilities here therefore understate how much a rate can move from year to year.</li>
         <li>FY 2025 rates are from the Food and Nutrition Administration's June 24, 2026 release (FNS was renamed FNA effective June 2026); FY 2024 rates and the QC case file are from the predecessor FNS publications.</li>
         <li>The policy scenario re-predicts every case from the fitted error model with the state's standard-medical-deduction documentation feature reversed — per-case deviation probabilities and all nine deviation quantiles, exported with 10,000-draw paired case-bootstrap 95% intervals (model frozen through FY 2022, evaluated on FY 2024). It is a model-implied association from burden features that add +0.006 ROC AUC, not a causal policy effect; states adopt options endogenously. Self-employment, heat-and-eat, and BBCE scenarios are deliberately absent: the fitted features cannot express a defensible policy flip for them (machine-readable reasons ship in <a href="model_scenarios.json">the export</a>).</li>
         <li>The underlying error process is held fixed: no behavioral response, and no corrective-feedback channel from auditing more cases.</li>
         <li>Case bootstrap approximates the stratified monthly QC design; within-state estimates carry wide uncertainty. Comparative statics are more robust than dollar levels.</li>
-        <li>The all-states table runs the same baseline simulation (4,000 draws per jurisdiction, official rate and sample size, no levers); "P(different tier)" is the chance a fresh QC-style sample lands in a different cost-share tier than the official point rate implies. Expected cost applies the FY 2028 tier shares to FY 2024 issuance — an illustration of stakes, not a forecast of FY 2028 budgets.</li>
+        <li>The all-states table runs the same baseline simulation (4,000 draws per jurisdiction, official rate and sample size, no levers); "P(different tier)" is the chance a fresh QC-style sample lands in a different cost-share tier than the official point rate implies. Expected cost applies the FY 2030 tier shares to FY 2024 issuance — an illustration of stakes, not a forecast of FY 2030 budgets.</li>
         <li>When the scenario is on, both baseline and scenario draw each case's payment deviation from distributions fitted on FY 2017–19 and 2022 QC data (pandemic years excluded), with levels anchored to the official rate; with it off, the simulator resamples observed QC error dollars. Model output is disabled for seven jurisdictions (AK, HI, ID, MN, SD, VI, WY) whose factor-adjusted FY 2024 model-to-observed dollar-rate ratio falls outside [0.7, 1.4]. Validation results — including quantile under-coverage at most levels and under-dispersion of simulated rates — and the adversarial review history are in the <a href="https://github.com/PolicyEngine/snap-qc-sim">repository</a>.</li>
-        <li>The delay clause is modeled: if a state's FY 2025 (or FY 2026) payment error rate times 1.5 reaches 20%, its start moves to FY 2029 (or FY 2030) — 7 U.S.C. 2013(a)(2)(B)(ii)–(iii). Expected-bill figures zero delayed years; the FY 2029 bill keys to the FY 2026 rate (the third preceding year). A start pushed to FY 2030 keys to the FY 2027 rate, which this simulator does not model — those draws contribute $0 to the shown FY 2028 and FY 2029 expectations.</li>
+        <li>Each year's share uses the payment error rate from three years earlier, so the FY 2027 rate sets the FY 2030 share (7 U.S.C. 2013(a)(2)(B), as amended by section 4102 of H.R. 11270). That rate isn't known yet. The simulated rate is a QC-sized sample centered on the official FY 2025 rate, so it leaves out any real change between FY 2025 and FY 2027. The optional drift band adds the movement seen in one year, not two.</li>
         <li>The Axiom rules engine verification view displays precomputed artifacts only: stage-by-stage parity from the committed <a href="https://github.com/TheAxiomFoundation/axiom-oracles">axiom-oracles</a> comparison reports (byte-identical, SHA-256-pinned copies in <a href="https://github.com/PolicyEngine/snap-qc-sim/tree/main/paper/snapshot/oracle-suites">paper/snapshot/oracle-suites</a>) and the formula-benefit divergence catalog from <a href="https://github.com/PolicyEngine/snap-qc-sim/blob/main/analysis/ENGINE_COMPARISON.md">analysis/engine_comparison.py</a>. The browser verifies the artifact's SHA-256 against a committed pin before displaying it. Engine runs never execute in the browser, and this view does not alter the simulation.</li>
         <li>Source code, tests, and data pipeline: <a href="https://github.com/PolicyEngine/snap-qc-sim">PolicyEngine/snap-qc-sim</a>. Data: <a href="https://snapqcdata.net/datafiles">SNAP QC public-use files</a> and FNS's <a href="https://www.fns.usda.gov/snap/qc/per">published payment error rates</a>. Cost-share tiers: 7 U.S.C. 2013(a)(2).</li>
       </ul>
@@ -250,6 +233,6 @@
   </nav>
 </div></footer>
 
-<script type="module" src="app.js?v=20261004a"></script>
+<script type="module" src="app.js?v=20261224a"></script>
 </body>
 </html>

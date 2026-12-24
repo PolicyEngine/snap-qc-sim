@@ -1,4 +1,4 @@
-"""Commit the all-53 adoption sums the paper and app quote.
+"""Commit the all-53 adoption sums the paper quotes.
 
 Runs the bit-faithful Python mirror of the browser engine
 (analysis/adoption_mirror.py) over every jurisdiction at the committed
