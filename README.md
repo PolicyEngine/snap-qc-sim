@@ -171,8 +171,8 @@ Production changes only through the Vercel CLI or dashboard. The steps
 below deploy `app/public` from a fresh checkout of `main`; run them after
 the PR that changes the site or either paper merges. They need the
 Vercel CLI (logged in with access to `policy-engine`), Quarto 1.9.36 with
-a TeX distribution (both papers also build PDFs with lualatex), and
-`pdftotext` from poppler.
+a TeX distribution (both papers also build PDFs with lualatex),
+`pdftotext` from poppler, and Python 3.
 
 When `app.js` or a data file it fetches changes, that PR should bump
 `ASSET_V` in `app/public/app.js` and the matching `app.js?v=` in
@@ -256,6 +256,13 @@ When `app.js` or a data file it fetches changes, that PR should bump
      stale deployment.
    - The third loop requests every asset the two manuscripts load,
      hashed stylesheets included; each should return 200.
+   - `scripts/check_paper_links.py` reads each paper page as
+     policyengine.org serves it, takes the address of the embedded
+     manuscript (the `iframe` `src`) and of the PDF link, resolves both
+     against the page's address, as a browser does, and requests them. The
+     loops above request the manuscripts where they should be, so they
+     pass even when a page points somewhere else. Every line should start
+     with 200, and the last should read `paper links OK`.
 
    ```bash
    for url in \
@@ -287,6 +294,7 @@ When `app.js` or a data file it fetches changes, that PR should bump
          curl -s -o /dev/null -w "%{http_code} $p/web/$r\n" "$B/$p/web/$r"
        done
    done
+   python3 ../../scripts/check_paper_links.py "$B"
    ```
 
    Then open `/paper` and `/paper-migrations` on policyengine.org and
