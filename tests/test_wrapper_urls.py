@@ -42,7 +42,7 @@ def test_own_links_use_the_full_path_and_reach_a_file(name: str) -> None:
     # A <base> tag would change what every other link means, "#paper-top" included.
     assert "base" not in page.tags
     own = [u for u in page.found if not u.startswith(("https://", "mailto:", "#"))]
-    assert own, "the page links to its styles, logos and manuscript"
+    assert f"{BASE}/{name}/web/index.pdf" in own, "the page offers its own PDF"
     for url in own:
         assert url == BASE or url.startswith(f"{BASE}/"), url
         path = url.split("?")[0]
