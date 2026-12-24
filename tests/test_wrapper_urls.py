@@ -26,12 +26,17 @@ class _Urls(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
         self.found: list[str] = []
+        self.anchors: list[str] = []
         self.tags: set[str] = set()
         self.share = None
 
     def handle_starttag(self, tag, attrs):
         self.tags.add(tag)
-        self.found += [value or "" for name, value in attrs if name in ("href", "src")]
+        urls = [
+            (value or "").strip() for name, value in attrs if name in ("href", "src")
+        ]
+        self.found += urls
+        self.anchors += urls if tag == "a" else []
         if dict(attrs).get("property") == "og:url":
             self.share = dict(attrs).get("content")
 
@@ -45,9 +50,9 @@ def _page(name: str) -> _Urls:
 def _own_path(url: str) -> str | None:
     """The path a link asks this app for, or None if it leads elsewhere."""
     link = urlsplit(url)
-    if link.netloc in SITES:
+    if link.hostname in SITES:  # lowercase, and without a port
         return link.path if f"{link.path}/".startswith(f"{BASE}/") else None
-    if link.netloc == APP or not (link.scheme or link.netloc):
+    if link.hostname == APP or not (link.scheme or link.netloc):
         # Only a link within the page, such as "#paper-top", has no path.
         return link.path or None
     return None
@@ -60,7 +65,7 @@ def test_own_links_use_the_full_path_and_reach_a_file(name: str) -> None:
     assert "base" not in page.tags
     assert "" not in page.found
     own = [path for path in map(_own_path, page.found) if path]
-    assert f"{BASE}/{name}/web/index.pdf" in own, "the page offers its own PDF"
+    assert f"{BASE}/{name}/web/index.pdf" in map(_own_path, page.anchors)
     for path in own:
         assert f"{path}/".startswith(f"{BASE}/"), path
         served = REWRITES.get(path, path.removeprefix(BASE))
