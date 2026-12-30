@@ -45,6 +45,14 @@ def test_thresholds_agree_with_in_repo_derivation():
 
 
 def test_drift_taus_match_movement_artifact():
+    from analysis import persistence
+    from analysis.build_fy2027_app_data import process_sd_fy2026, sha256
+
+    assert PAYLOAD["provenance"]["persistence_sha256"] == sha256(persistence.OUT)
+    sd = PAYLOAD["process_sd_fy2026_pp"]
+    assert sd == process_sd_fy2026()
+    assert set(sd) == set(DATA["states"])
+    assert sd["AZ"] != sd["CO"]
     pts = MOVEMENT["drift_estimate"]["point_estimates"]
     assert PAYLOAD["drift_tau_pp"]["robust"] == pts["robust_median_mad"]["tau_pp"]
     assert (
@@ -57,3 +65,22 @@ def test_estimate_status_is_stamped():
     assert PAYLOAD["fy2027_max_allotment_4p_48dc"]["status"] == "ESTIMATE"
     assert PAYLOAD["fy2027_max_allotment_4p_48dc"]["dollars"] == 1029
     assert "conventions" in PAYLOAD["accounting_note"]
+
+
+def test_longitudinal_process_sd():
+    import numpy as np
+    import pytest
+
+    from analysis import persistence
+
+    moments = 2 + 3 * 0.6 ** np.arange(persistence.MAX_LAG + 1)
+    moments[0] += 0.5
+    fit = persistence.fit_components(moments, np.ones_like(moments), 0.5)
+    assert fit["sigma_alpha_sq"] == pytest.approx(2.0000)
+    assert fit["sigma_u_sq"] == pytest.approx(3.0000)
+    assert fit["rho"] == pytest.approx(0.6000)
+    # One observation two years earlier. Only history carries sampling noise.
+    sd = persistence.conditional_process_sd([2024], fit, 0.5, 2026)
+    assert sd**2 == pytest.approx(5 - (2 + 3 * 0.6**2) ** 2 / 5.5)
+    fit.update(sigma_alpha_sq=0, sigma_u_sq=0)
+    assert persistence.conditional_process_sd([2024], fit, 0.5, 2026) == 0.0000

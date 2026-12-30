@@ -23,6 +23,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from analysis import persistence
+
 REPO = Path(__file__).resolve().parent.parent
 MARGINS = REPO.parent / "snap-fy27-margins"
 GRID_PATH = MARGINS / "reprice" / "state_rate_implications.json"
@@ -45,6 +47,24 @@ def mechanical_rate(state: dict) -> float:
     err = sum(w * e for w, e in zip(state["w"], state["err"], strict=True))
     iss = sum(w * i for w, i in zip(state["w"], state["iss"], strict=True))
     return 100.0 * err / iss
+
+
+def process_sd_fy2026() -> dict[str, float]:
+    """Condition on the reconstructed panel for the browser's election year."""
+    study = json.loads(persistence.OUT.read_text())
+    fit = {
+        "sigma_alpha_sq": study["fit"]["sigma_alpha_sq_pp2"],
+        "sigma_u_sq": study["fit"]["sigma_u_sq_pp2"],
+        "rho": study["fit"]["rho"],
+    }
+    total = fit["sigma_alpha_sq"] + fit["sigma_u_sq"]
+    result = {}
+    for state, reliability in study["single_year_reliability"].items():
+        # Invert reliability = total / (total + mean cell variance).
+        mean_v = total * (1 / reliability - 1) if total else 0.0
+        sd = persistence.conditional_process_sd(study["years_used"], fit, mean_v, 2026)
+        result[state] = round(sd, 4)
+    return result
 
 
 def main() -> None:
@@ -103,6 +123,7 @@ def main() -> None:
             "fy2027_params_sha256": sha256(PARAMS_FY2027),
             "data_json_sha256": sha256(DATA_JSON),
             "movement_sha256": sha256(MOVEMENT),
+            "persistence_sha256": sha256(persistence.OUT),
         },
         "thresholds": thresholds,
         "fy2027_max_allotment_4p_48dc": {
@@ -116,6 +137,7 @@ def main() -> None:
             "classical": tau["classical_method_of_moments"]["tau_pp"],
             "calibration": "single FY2024→FY2025 transition; see analysis/fy2025_movement.json",
         },
+        "process_sd_fy2026_pp": process_sd_fy2026(),
         "states": states,
     }
     OUT.write_text(json.dumps(payload, indent=1, sort_keys=True) + "\n")

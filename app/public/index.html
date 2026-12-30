@@ -136,9 +136,13 @@
       <div class="hint">Compares the open, certified Axiom RuleSpec computation with five QC values and USDA's maximum allotment table by household size. Includes the formula-benefit divergence catalog. Precomputed artifacts; the simulation is unchanged.</div>
     </div>
     <div class="control levers">
-      <span class="label">Uncertainty</span>
-      <label><input type="checkbox" id="lever-drift"> <span>Year-over-year drift band (τ = 1.07pp)</span></label>
-      <div class="hint">Adds process movement on top of sampling noise, calibrated to the single realized FY 2024→2025 transition (robust estimate). Off = sampling noise only, a disclosed lower bound.</div>
+      <label class="label" for="lever-drift">Uncertainty</label>
+      <select id="lever-drift">
+        <option value="">Sampling noise only</option>
+        <option value="1">Year-over-year drift band (τ = 1.07pp)</option>
+        <option value="longitudinal">Longitudinal drift band (state-specific)</option>
+      </select>
+      <div class="hint">Both bands add process movement to sampling noise. The year-over-year band uses the single FY 2024→2025 transition (robust estimate). The longitudinal band uses the fitted FY 2012–24 persistence model.</div>
     </div>
   </section>
   <p class="hint mechanism" id="mechanism">Sampling engine: resamples the state's observed FY 2024 QC error dollars, centered on the official rate.</p>
@@ -251,6 +255,6 @@
   </nav>
 </div></footer>
 
-<script type="module" src="app.js?v=20261004b"></script>
+<script type="module" src="app.js?v=20261004c"></script>
 </body>
 </html>

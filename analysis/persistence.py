@@ -198,6 +198,24 @@ def _state_covariance(
     return cov
 
 
+def conditional_process_sd(
+    years: list[int], fit: dict[str, float], mean_v: float, target_year: int
+) -> float:
+    """Latent SD in pp given history, using a state's mean sampling variance.
+
+    The app has the published reliability, not the individual cell variances.
+    As in exposure(), a location shift to the official anchor leaves this
+    dispersion intact. The browser supplies target-year sampling separately.
+    """
+    a, b, rho = fit["sigma_alpha_sq"], fit["sigma_u_sq"], fit["rho"]
+    if a + b == 0:
+        return 0.0
+    cov = _state_covariance(years, fit, pd.Series(mean_v, index=years))
+    cross = a + b * rho ** np.abs(np.array(years, dtype=float) - target_year)
+    variance = a + b - cross @ np.linalg.solve(cov, cross)
+    return float(np.sqrt(max(variance, 0.0)))
+
+
 def predict_demeaned(
     x: pd.DataFrame,
     v: pd.DataFrame,

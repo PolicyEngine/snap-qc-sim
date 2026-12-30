@@ -7,7 +7,7 @@ const TIERS = [[6, 0], [8, 5], [10, 10], [Infinity, 15]];
 const TIER_LABELS = { 0: "0% share", 5: "5% share", 10: "10% share", 15: "15% share" };
 const TIER_VARS = { 0: "--tier-0", 5: "--tier-5", 10: "--tier-10", 15: "--tier-15" };
 const DRAWS = 4000;
-const ASSET_V = "20261004b"; // bump with index.html's app.js?v= on every deploy that changes any asset
+const ASSET_V = "20261004c"; // bump with index.html's app.js?v= on every deploy that changes any asset
 const SCEN_SCHEMA = "snap_qc_sim.model_scenarios.v1";
 const ENGINE_SCHEMA = "snap_qc_sim.engine_comparison.v1";
 const INTERVENTIONS_SCHEMA = "snap_qc_sim.interventions.v1";
@@ -71,10 +71,8 @@ document.body.appendChild(tooltip);
 
 // Optional process-drift band (off by default): adds N(0, tau^2) to each
 // draw from a dedicated seeded stream, common across engines so
-// scenario-vs-baseline deltas stay unpolluted. tau is the robust
-// method-of-moments estimate from the single realized FY2024->FY2025
-// transition (analysis/fy2025_movement.json) — a candidate calibration,
-// not a validated forecast band.
+// scenario-vs-baseline deltas stay unpolluted. Both calibrations exclude
+// target-year sampling noise, already present in the engine draws.
 function driftDraws(tau, seed = 1107) {
   const rng = mulberry32(seed);
   const out = new Float64Array(DRAWS);
@@ -475,7 +473,8 @@ function readUrl() {
   const st = p.get("state");
   if (st && DATA.states[st]) $("state").value = st;
   if (p.get("audits")) $("audits").value = Math.min(1000, Math.max(0, +p.get("audits") || 0));
-  if (p.get("drift") === "1") $("lever-drift").checked = true;
+  const drift = p.get("drift");
+  if (drift === "1" || drift === "longitudinal") $("lever-drift").value = drift;
   // Legacy accounting-lever params (levers, eff, mode) are ignored: those
   // scenarios suppressed observed error dollars by finding category, which
   // is an accounting bound, not a prediction, and were removed 2026-08-07.
@@ -487,7 +486,7 @@ function writeUrl() {
   p.set("state", $("state").value);
   if (+$("audits").value) p.set("audits", $("audits").value);
   if ($("lever-smd").checked) p.set("smd", "1");
-  if ($("lever-drift").checked) p.set("drift", "1");
+  if ($("lever-drift").value) p.set("drift", $("lever-drift").value);
   if ($("engine-mode").checked) p.set("engine", "1");
   history.replaceState(null, "", "?" + p.toString());
   if (FRAMED) {
@@ -736,11 +735,15 @@ function syncScenarioControl() {
     `An association from burden features adding +0.006 ROC AUC — not a causal estimate.`;
 }
 
-function mechanismLine(scenarioOn, driftOn) {
+function mechanismLine(scenarioOn, driftMode, processSD) {
   const engine = scenarioOn
     ? "Sampling engine: model-based — each draw samples cases and draws each case's deviation from its fitted distribution (baseline) or its SMD-flipped distribution (scenario); levels anchored to the official rate."
     : "Sampling engine: resamples the state's observed FY 2024 QC error dollars, centered on the official rate.";
-  return driftOn
+  if (driftMode && processSD == null) return engine + " Selected drift band unavailable.";
+  if (driftMode === "longitudinal") {
+    return engine + ` Longitudinal band: FY 2026 process SD ${processSD.toFixed(4)}pp, conditional on reconstructed FY 2012–24 history using the state's mean sampling variance.`;
+  }
+  return driftMode
     ? engine +
         " Drift band on: each draw adds year-over-year process movement, N(0, 1.07pp²), calibrated to the single realized FY 2024→2025 transition."
     : engine;
@@ -1206,8 +1209,11 @@ function render() {
   const engineCutOn = $("lever-engine-cut").checked && !scenarioOn;
   const engineErr = engineCutOn ? engineCutErr(st) : st.err;
 
-  const driftOn = $("lever-drift").checked && FY27;
-  const drift = driftOn ? driftDraws(FY27.drift_tau_pp.robust) : null;
+  const driftMode = $("lever-drift").value;
+  const processSD = driftMode === "longitudinal"
+    ? FY27?.process_sd_fy2026_pp?.[code]
+    : driftMode === "1" ? FY27?.drift_tau_pp.robust : null;
+  const drift = processSD ? driftDraws(processSD) : null;
 
   let base, scen, interventionResult = null;
   const issuance = st.issuance;
@@ -1238,7 +1244,7 @@ function render() {
   const elec = electionStats(st, observed);
   const elecB = electionStats(st, base);
   const elecS = electionStats(st, scen);
-  $("mechanism").textContent = mechanismLine(scenarioOn, driftOn);
+  $("mechanism").textContent = mechanismLine(scenarioOn, driftMode, processSD);
   const sb = summarize(base, issuance);
   const ss = summarize(scen, issuance);
   if (interventionResult) renderInterventions(code, st, interventionResult);
