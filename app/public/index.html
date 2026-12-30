@@ -122,6 +122,7 @@
       <span class="label">Policy scenario — case-level model</span>
       <label><input type="checkbox" id="lever-smd"> <span id="smd-label">Flip the standard medical deduction</span></label>
       <div class="hint" id="smd-hint">Re-predicts every case from the fitted error model with the state's SMD documentation feature reversed. Loads the model on first use.</div>
+      <div class="hint">This scenario models only the SMD documentation proxy. For both baseline and scenario, the simulator caps each deviation before testing the threshold, scales counted dollars by the state factor and floors anchored rates at zero.</div>
     </div>
     <div class="control levers">
       <span class="label">Rules-engine scenario — cause-coded</span>

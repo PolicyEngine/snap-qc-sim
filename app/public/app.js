@@ -572,6 +572,8 @@ function prepModelState(code) {
     w: Float64Array.from(st.w),
     wiss: Float64Array.from(st.w, (v, i) => v * st.iss[i]),
     pDev: Float64Array.from(st.p_dev),
+    cap: Float64Array.from(st.cap),
+    factor: st.factor,
     q,
     minLog,
     baseRates: null,
@@ -608,7 +610,10 @@ function prepPatchedState(code) {
       q[i * 9 + k] = v;
     }
   }
-  PATCH_PREP[code] = { n: base.n, w: base.w, wiss: base.wiss, pDev, q, minLog: base.minLog };
+  PATCH_PREP[code] = {
+    n: base.n, w: base.w, wiss: base.wiss, pDev, q, minLog: base.minLog,
+    cap: base.cap, factor: base.factor,
+  };
   return PATCH_PREP[code];
 }
 
@@ -639,8 +644,8 @@ function simulateModel(ms, { extra = 0, seed = 11 } = {}) {
           const span = nodeLevels[k + 1] - nodeLevels[k];
           logD = leftLog + ((u - nodeLevels[k]) / span) * (rightLog - leftLog);
         }
-        const absD = Math.exp(logD);
-        if (absD > thr) e += ms.w[i] * absD;
+        const absD = Math.min(Math.exp(logD), ms.cap[i]);
+        if (absD > thr) e += ms.w[i] * absD * ms.factor;
       }
     }
     rates[d] = (100 * e) / s;
@@ -661,7 +666,7 @@ function modelAnchor(code, official) {
 
 const shiftRates = (r, shift) => {
   const out = new Float64Array(r.length);
-  for (let i = 0; i < r.length; i++) out[i] = r[i] + shift;
+  for (let i = 0; i < r.length; i++) out[i] = Math.max(0, r[i] + shift);
   return out;
 };
 
