@@ -91,3 +91,34 @@ def test_lever_copy_and_wiring_present() -> None:
         re.DOTALL,
     )
     assert section and "causal" not in section.group(0).lower()
+
+
+def test_attribution_conventions():
+    import subprocess
+
+    script = """
+    const window = {};
+    const document = {
+      createElement: () => ({}), body: {appendChild() {}},
+      getElementById: () => ({value: "100"})
+    };
+    """
+    script += APP_JS.read_text().rstrip().removesuffix("main();")
+    script += """
+    const removed = [1, 0].map(strict => {
+      const st = {err: [100], iss: [100], w: [1], official_fy2025: 100,
+                  agency_findings: [[2, strict]]};
+      return [100 - engineCutErr(st)[0], 100 - adoptDraws(st, [strict], null).anchor];
+    });
+    console.log(JSON.stringify(removed));
+    """
+    result = subprocess.check_output(["node", "-e", script], text=True)
+    assert json.loads(result) == [[50, 100], [0, 0]]
+    hint = INDEX.read_text()
+    assert "Fractional attribution" in hint
+    assert "the class a correct rules engine removes" not in hint
+    adoption = script.split("function renderAdoption", 1)[1].split(
+        "el.innerHTML = shares"
+    )[0]
+    assert "Whole-case attribution" in adoption and "fact-related" in adoption
+    assert "Colorado reconciliation" in adoption and "preventable fraction" in adoption
