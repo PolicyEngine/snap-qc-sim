@@ -1130,7 +1130,10 @@ function renderAdoption(code, st, elec, drift) {
       : `In FY 2024 this state's file-computable rate (${filePoint.toFixed(2)}%) exceeded the ${st.official.toFixed(2)}% official — ` +
         `the re-review integration adjusted downward here, and that fixed layer is beyond the reach of any scenario. `;
   const hint =
-    `<p class="hint">Accounting scenarios under the file's own cause coding, not causal adoption estimates or bounds on intermediate conventions: causes are ` +
+    `<p class="hint">Whole-case attribution removes all error dollars if any finding qualifies, including fact-related dollars in mixed cases. ` +
+    `The slider uses fractional attribution across findings. The <a href="https://github.com/PolicyEngine/snap-qc-sim/blob/fd7c73280ea7752ef04c8dc857354426212da520/analysis/cause_shares.json#L128">Colorado reconciliation</a> ` +
+    `compares replay results with reviewer codes. Replaying recorded inputs cannot show what would have happened under adoption, so it cannot identify the preventable fraction. ` +
+    `These are accounting scenarios under the file's own cause coding, not causal adoption estimates or bounds on intermediate conventions: causes are ` +
     `reviewer judgments, the broad class includes policy misapplication an engine removes only where it drives the ` +
     `determination end-to-end, adoption could shift the error mix, and the FY 2024 cause mix is assumed for FY 2026. ` +
     `The anchor shifts by the file-rate reduction from the removed dollars; the official rate's re-review-and-ineligible ` +
