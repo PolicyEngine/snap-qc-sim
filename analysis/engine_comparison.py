@@ -7,10 +7,10 @@ emits:
 * **Stage parity** — the committed axiom-oracles comparison reports
   (byte-identical copies under ``paper/snapshot/oracle-suites/``) replay
   each state's FY2024 QC public-use reviews through the Axiom RuleSpec
-  SNAP composition and compare six recorded stages — gross income,
-  standard deduction, excess-shelter deduction, net income, maximum
-  allotment, and the benefit — at zero tolerance against the file's
-  computed values (``FSBEN`` and companions).  This module
+  SNAP composition and compare six stages at zero tolerance. The QC
+  file supplies gross income, standard deduction, excess-shelter deduction,
+  net income and benefit (``FSBEN``). USDA's FY2024 table by household size
+  supplies the maximum allotment. This module
   re-derives the per-state parity counts from those reports and asserts
   the exactness the app displays (every compared case matches at every
   stage; excluded cases are enumerated program-structure classes).
@@ -453,8 +453,10 @@ def render_report(artifact: dict[str, Any]) -> str:
             f"Across the seven verified states the suites compare "
             f"{totals['compared']:,} of {totals['universe']:,} official-universe "
             f"FY2024 cases and match all {totals['matched']:,} at every one of "
-            f"six recorded stages ({totals['stage_cells']:,} stage cells) at "
-            f"zero tolerance. The {totals['excluded']:,} excluded cases are "
+            f"six stages ({totals['stage_cells']:,} stage cells) at "
+            "zero tolerance. The suites check five values against the QC file "
+            "and the maximum allotment against USDA's FY2024 table by household size. "
+            f"The {totals['excluded']:,} excluded cases are "
             "enumerated program-structure classes: "
             + ", ".join(
                 f"`{reason}` {count}"
