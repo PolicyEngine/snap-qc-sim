@@ -7,7 +7,7 @@ const TIERS = [[6, 0], [8, 5], [10, 10], [Infinity, 15]];
 const TIER_LABELS = { 0: "0% share", 5: "5% share", 10: "10% share", 15: "15% share" };
 const TIER_VARS = { 0: "--tier-0", 5: "--tier-5", 10: "--tier-10", 15: "--tier-15" };
 const DRAWS = 4000;
-const ASSET_V = "20261004a"; // bump with index.html's app.js?v= on every deploy that changes any asset
+const ASSET_V = "20261004b"; // bump with index.html's app.js?v= on every deploy that changes any asset
 const SCEN_SCHEMA = "snap_qc_sim.model_scenarios.v1";
 const ENGINE_SCHEMA = "snap_qc_sim.engine_comparison.v1";
 const INTERVENTIONS_SCHEMA = "snap_qc_sim.interventions.v1";
@@ -850,6 +850,9 @@ async function loadEngineArtifact() {
 
 const pct = (share, digits = 1) => (100 * share).toFixed(digits) + "%";
 
+const maxSource = "USDA's FY 2024 maximum allotment table by household size";
+const stageSources = `five values from the QC file and the maximum allotment from ${maxSource}`;
+
 function enginePanelBody(code) {
   const st = ENGINE.states[code];
   const totals = ENGINE.totals;
@@ -876,8 +879,8 @@ function enginePanelBody(code) {
   if (!st) {
     return (
       `<p>This jurisdiction's encoded rules are not yet engine-verified. Across the seven states that are ` +
-      `(CO, NY, CA, AZ, GA, MD, TX), the Axiom RuleSpec computation reproduces the QC file's recorded benefit ` +
-      `chain for all ${totals.compared.toLocaleString()} replayable FY 2024 reviews — ` +
+      `(CO, NY, CA, AZ, GA, MD, TX), the Axiom RuleSpec computation matches ${stageSources} ` +
+      `for all ${totals.compared.toLocaleString()} replayable FY 2024 reviews — ` +
       `${totals.stage_cells.toLocaleString()} stage comparisons, zero tolerance, ` +
       `${totals.excluded} enumerated exclusions. Interested in verification for your state? ` +
       `<a href="mailto:hello@policyengine.org">hello@policyengine.org</a></p>` +
@@ -893,14 +896,14 @@ function enginePanelBody(code) {
   const chips = st.stages
     .map(
       (s) =>
-        `<span class="stage-chip" title="Zero-tolerance match of the engine's ${s.label} against the QC file's recorded value for every compared case"><span class="n">${s.matched}/${s.n}</span>${s.label}</span>`
+        `<span class="stage-chip" title="Zero-tolerance match of the engine's ${s.label} against ${s.label === "maximum allotment" ? maxSource : "the QC file's recorded value"} for every compared case"><span class="n">${s.matched}/${s.n}</span>${s.label}</span>`
     )
     .join("");
   const excl = st.excluded
     ? ` ${st.excluded} SSI-CAP standardized-benefit cases are excluded — an enumerated program-structure class using a separate benefit procedure (NYSCAP units follow the regular chain and are in scope).`
     : "";
   return (
-    `<p><strong>${code}: the engine reproduces the file's recorded benefit chain for all ` +
+    `<p><strong>${code}: the engine matches ${stageSources} for all ` +
     `${st.compared} replayable FY 2024 reviews</strong> — every stage below exact at zero tolerance.${excl} ` +
     `QC-adjudicated deductions, utility allowances, and eligibility findings enter as inputs, so parity ` +
     `certifies the downstream benefit arithmetic given those intermediates.</p>` +
@@ -1113,7 +1116,7 @@ function renderAdoption(code, st, elec, drift) {
       `the FY 2029 bill (keyed to FY 2026) moves from ${fmtM(elec.bill29)}/yr to ${fmtM(b.el.bill29)} (broad) – ${fmtM(s.el.bill29)} (strict)/yr.</p>`;
   }
   const verifiedNote = st.verified
-    ? `The Axiom engine already reproduces this state's recorded FY 2024 benefit chain case-exactly (verification view above) — adoption means running determinations through the engine, not only verifying them.`
+    ? `The Axiom engine already matches all six stages for this state's replayable FY 2024 reviews (verification view above) — adoption means running determinations through the engine, not only verifying them.`
     : `This state's encoded rules are not yet independently verified; the scenario above uses its own file's cause coding, and verification is the first step toward claiming it.`;
   // Quantify the fixed layer for THIS state so the reach of every scenario
   // is legible: the FY 2024 file-computable rate vs the FY 2024 official.
@@ -1282,7 +1285,7 @@ function render() {
   if (st.verified) {
     badge.hidden = false;
     badge.textContent = `Benefit computation verified: ${st.verified} of ${st.n} FY 2024 QC cases exact`;
-    cta.innerHTML = `This state's encoded SNAP benefit computation is verified against its FY 2024 QC file — ${st.verified} of ${st.n} replayable reviews, each exact at every compared stage (gross income, standard and shelter deductions, net income, maximum allotment, benefit). QC-adjudicated deductions, utility allowances, and eligibility findings enter as inputs; excluded cases are enumerated program-structure classes. <a href="https://github.com/TheAxiomFoundation/axiom-oracles">Verification harness</a> · <a href="https://axiom.org/reports/colorado-snap-qc-fy2024">example state report</a>`;
+    cta.innerHTML = `This state's encoded SNAP benefit computation is verified against ${stageSources} — ${st.verified} of ${st.n} replayable FY 2024 reviews, each exact at every compared stage (gross income, standard and shelter deductions, net income, maximum allotment, benefit). QC-adjudicated deductions, utility allowances, and eligibility findings enter as inputs; excluded cases are enumerated program-structure classes. <a href="https://github.com/TheAxiomFoundation/axiom-oracles">Verification harness</a> · <a href="https://axiom.org/reports/colorado-snap-qc-fy2024">example state report</a>`;
   } else {
     badge.hidden = true;
     cta.innerHTML = `Simulation for this state uses the public QC file only — its encoded rules are not yet independently verified. Seven states are (CO, NY, CA, AZ, GA, MD, TX). Interested in verification for your state? <a href="mailto:hello@policyengine.org">hello@policyengine.org</a>`;
