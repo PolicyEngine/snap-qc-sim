@@ -18,12 +18,14 @@ under two kinds of state choice:
   categories: the standard medical deduction, standard self-employment
   deduction, heat-and-eat, and broad-based categorical eligibility.
 
-Beginning FY 2028, a state's payment error rate sets its share of SNAP
-benefit costs (0% below a 6% rate, 5% from 6–8, 10% from 8–10, 15% at or
-above 10), keyed initially to its FY 2025 or FY 2026 rate. Small rate
-movements near a boundary are therefore worth roughly 5% of a state's annual
-issuance — tens of millions of dollars for mid-sized states — and sampling
-noise alone materially affects tier assignment.
+From FY 2030, which begins October 1, 2029, a state's payment error rate sets
+its share of SNAP benefit costs (0% below a 6% rate, 5% from 6–8, 10% from
+8–10, 15% at or above 10). Each year uses the rate from three years earlier,
+so the FY 2027 rate sets the first share. Small rate movements near a boundary
+are therefore worth roughly 5% of a state's annual issuance — tens of millions
+of dollars for mid-sized states — and sampling noise alone materially affects
+tier assignment. The simulator uses FY 2025 rates, the latest published, in
+place of FY 2027's.
 
 ## What v0.1 finds (FY 2024 file, all 53 jurisdictions)
 

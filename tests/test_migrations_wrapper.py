@@ -59,6 +59,13 @@ def test_wrapper_frames_versioned_manuscript() -> None:
     assert "three SNAP eligibility-system migrations" in html
 
 
+def test_wrapper_describes_this_paper_not_its_companion() -> None:
+    html = WRAPPER.read_text()
+    assert "verification oracle" not in html
+    assert "6,081" not in html
+    assert "SNAP system migrations working paper (embedded manuscript)" in html
+
+
 def test_rendered_manuscript_matches_source_title_and_verdicts() -> None:
     rendered = (WEB / "index.html").read_text()
     source = QMD.read_text()

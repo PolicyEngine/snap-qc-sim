@@ -4,6 +4,14 @@ Every quantitative claim in the manuscript traces to a row here; every row
 names its artifact. Artifacts live in this repository unless noted.
 Numbers from the superseded pre-audit pipeline (before PR #7) are banned.
 
+Note, December 2026: rows A1–A3, F2, H4, J5, J8, M2–M4, Q1 and Q2 follow the
+law as it stood when the paper was written. Section 4102 of H.R. 11270, signed
+on December 23, 2026, moved the start of the state share from FY2028 to
+FY2030, set each year's share by the rate from three years earlier, and
+repealed the choice of year and the delay. The simulator uses the new
+schedule. The paper doesn't. The simulator's code for the earlier schedule is
+in commit ac2e35a.
+
 ## A. Program and statute
 
 | # | Fact | Source |

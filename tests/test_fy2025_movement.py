@@ -1,6 +1,8 @@
 """Unit tests for the FY2025 movement analysis pure functions."""
 
+import json
 import math
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -39,6 +41,20 @@ def test_delay_applies_published_precision_boundary():
     assert delay_applies(13.34)
     assert delay_applies(23.15)
     assert not delay_applies(0.0)
+
+
+def test_fy2025_delay_roster_matches_published_rates():
+    """A record of the seven states the repealed delay would have covered."""
+    root = Path(__file__).resolve().parent.parent
+    data = json.loads((root / "app/public/data.json").read_text())
+    movement = json.loads((root / "analysis/fy2025_movement.json").read_text())
+    roster = sorted(
+        code
+        for code, st in data["states"].items()
+        if delay_applies(st["official_fy2025"])
+    )
+    assert roster == ["AK", "DC", "DE", "GA", "IL", "NM", "OR"]
+    assert roster == sorted(movement["aggregates"]["delay_fy2025_states"])
 
 
 def test_movement_row_z_and_flags():

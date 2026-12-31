@@ -1,6 +1,6 @@
 """The committed national adoption sums stay true to their sources.
 
-Fast tier: the artifact's sums equal the values the paper and app quote,
+Fast tier: the artifact's sums equal the values the paper quotes,
 its provenance hashes match the committed inputs, and its exemplar rows
 equal a live mirror recomputation. Full tier: the artifact regenerates
 byte-identically from the mirror (about 45 seconds of bit-faithful RNG).
@@ -36,7 +36,7 @@ def test_schema_and_provenance_match_current_inputs() -> None:
 
 
 def test_national_sums_match_the_quoted_figures() -> None:
-    """FACTS M2 and the app takeaway quote these three sums."""
+    """FACTS M2 and the paper quote these three sums."""
     n = ARTIFACT["national_expected_fy2028_bills_usd"]
     assert n["base"] == pytest.approx(7.671e9, abs=0.5e6)
     assert n["strict"] == pytest.approx(7.574e9, abs=0.5e6)

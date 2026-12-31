@@ -7,6 +7,10 @@ app.js's mulberry32 stream (analysis/adoption_mirror.py, shared with the
 committed national-sums builder). Two implementations, one
 classification — a drift in either the artifacts or the engine
 convention trips this test. Committed artifacts only, so it runs in CI.
+
+The Colorado, New York and Georgia figures are the paper's. They follow the
+law before December 23, 2026; tests/test_cost_share_schedule.py checks the
+page's figures under the schedule that starts in FY2030.
 """
 
 from __future__ import annotations
